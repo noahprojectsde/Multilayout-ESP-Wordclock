@@ -6,7 +6,14 @@
 //--------------------------------------------------------------------------
 // PIN Configuration
 //--------------------------------------------------------------------------
-#define LED_PIN 3 // Use direct pin number (ESP8266 currently unsupported)
+// Use direct GPIO numbers. ESP8266: GPIO2 (= D4 on Wemos D1 mini / NodeMCU)
+// is driven by the UART1 hardware, GPIO3 (= RX) by DMA, any other GPIO by
+// bit-banging.
+#if defined(ESP8266)
+#define LED_PIN 2
+#else
+#define LED_PIN 3
+#endif
 // Use GPIO 0-39, or 255 to disable an individual hardware button.
 #define POWER_BUTTON_PIN 255
 #define MODE_BUTTON_PIN 255
@@ -355,6 +362,28 @@
 #define CP_PROTECTED false
 #define CP_SSID "Connect_to_Wordclock"
 #define CP_PASSWORD "CHANGE_THIS_PASSWORD"
+
+//--------------------------------------------------------------------------
+// Persistent access point (AP+STA)
+//--------------------------------------------------------------------------
+/*
+ * Besides joining your home WiFi the clock can keep its own access point
+ * open. Connecting to it opens a captive portal that leads straight to the
+ * full web interface. The mode and the password can be changed later in the
+ * web interface (Settings > Access point); these are only the defaults.
+ *
+ * AP_DEFAULT_MODE:
+ *   0 = off (access point only for the initial WiFi setup)
+ *   1 = always on
+ *   2 = on for AP_AFTER_BOOT_MINUTES after power-up
+ *   3 = only while the home WiFi is unreachable
+ *
+ * AP_DEFAULT_PASSWORD must be 8..29 characters (WPA2). The access point never
+ * starts without a valid password, because it also exposes the OTA updater.
+ */
+#define AP_DEFAULT_MODE 1
+#define AP_DEFAULT_PASSWORD "word1234clock!"
+#define AP_AFTER_BOOT_MINUTES 10
 
 //--------------------------------------------------------------------------
 // Web interface settings

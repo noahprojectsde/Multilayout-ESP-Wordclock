@@ -76,6 +76,7 @@ const CMD = {
 	SET_COLORIZE: 109,
 	SET_SECONDS_FRAME: 110,
 	SET_FIRE: 111,
+	SET_ACCESS_POINT: 112,
 	SPEED: 152,
 
 	// Requests
@@ -234,8 +235,8 @@ function supportsMinuteDirection(supportedMinuteVariants) {
 	return (supportedMinuteVariants & (led4x | led7x)) !== 0;
 }
 
-function translate(key) {
-	return (window.i18next && i18next.isInitialized) ? i18next.t(key) : key;
+function translate(key, options) {
+	return (window.i18next && i18next.isInitialized) ? i18next.t(key, options) : key;
 }
 
 function setI18nText(element, key) {
@@ -409,6 +410,8 @@ function initWebsocket() {
 				document.getElementById("boot-show-led-sweep").checked = data.bootLedSweep;
 				document.getElementById("boot-show-wifi").checked = data.bootShowWifi;
 				document.getElementById("boot-show-ip").checked = data.bootShowIP;
+
+				updateAccessPointView(data);
 
 				enableSpecific("specific-layout-0", !data.isRomanLanguage);
 				enableSpecific("specific-layout-2", data.hasDreiviertel);
@@ -817,6 +820,35 @@ function limitTextFieldInputs() {
 	const ids = ["mqtt-server", "mqtt-user", "mqtt-pass", "mqtt-clientid", "mqtt-topic",
 		"timeserver", "timezone", "hostname", "scrollingtext"];
 	ids.forEach(id => limitInputToTextFieldBytes(document.getElementById(id)));
+}
+
+function updateAccessPointView(data) {
+	if (data.apMode === undefined) {
+		return;
+	}
+	document.getElementById("ap-mode").value = data.apMode;
+	document.getElementById("ap-ssid").value = data.apSsid;
+	const status = document.getElementById("ap-status");
+	if (data.apActive) {
+		status.textContent = translate("settings.access-point.status-active",
+			{ ip: data.apIp, count: data.apClients });
+	} else {
+		status.textContent = translate("settings.access-point.status-inactive");
+	}
+}
+
+function sendAccessPointSettings() {
+	const mode = document.getElementById("ap-mode").value;
+	const passwordInput = document.getElementById("ap-password");
+	const password = passwordInput.value;
+	if (password.length > 0 && (password.length < 8 || utf8ByteLength(password) > DATA_TEXT_MAX_BYTES)) {
+		document.getElementById("ap-status").textContent = translate("settings.access-point.password-invalid");
+		return;
+	}
+	const hasPassword = password.length > 0 ? 1 : 0;
+	sendCmd(CMD.SET_ACCESS_POINT, nstr(mode) + nstr(hasPassword) + getPaddedTextField(password));
+	passwordInput.value = "";
+	debugMessage(`Access point${debugMessageReconfigured}`);
 }
 
 function sendCmd(command, addData = "") {
@@ -1389,6 +1421,9 @@ document.addEventListener("DOMContentLoaded", function() {
 			debugMessage(`Bootoption${debugMessageReconfigured}`);
 		});
 	});
+
+	const apBtn = document.getElementById("ap-button");
+	if (apBtn) apBtn.addEventListener("click", sendAccessPointSettings);
 
 	const disableBtn = document.getElementById("disable-button");
 	if (disableBtn) disableBtn.addEventListener("click", () => sendCmd(CMD.SET_WIFI_DISABLED));

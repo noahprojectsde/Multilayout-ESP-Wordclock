@@ -916,6 +916,38 @@
                 </div>
 
                 <div class="box">
+                    <h2 data-i18next="settings.access-point.h2"></h2>
+                    <form class="pure-form pure-form-aligned">
+                        <fieldset>
+                            <legend data-i18next="settings.access-point.help"></legend>
+                            <div class="pure-control-group">
+                                <label for="ap-mode" data-i18next="settings.access-point.mode"></label><select id="ap-mode" size="1">
+                                    <option value="1" data-i18next="settings.access-point.mode-always"></option>
+                                    <option value="2" data-i18next="settings.access-point.mode-after-boot"></option>
+                                    <option value="3" data-i18next="settings.access-point.mode-without-wifi"></option>
+                                    <option value="0" data-i18next="settings.access-point.mode-off"></option>
+                                </select>
+                            </div>
+                            <div class="pure-control-group">
+                                <label for="ap-ssid" data-i18next="settings.access-point.ssid"></label>
+                                <input id="ap-ssid" type="text" readonly />
+                            </div>
+                            <div class="pure-control-group">
+                                <label for="ap-password" data-i18next="settings.access-point.password"></label>
+                                <input id="ap-password" type="password" minlength="8" maxlength="29" autocomplete="new-password" />
+                            </div>
+                            <div class="pure-control-group">
+                                <span data-i18next="settings.access-point.status"></span>
+                                <span class="value" id="ap-status"></span>
+                            </div>
+                            <div class="pure-controls">
+                                <button type="button" id="ap-button" class="pure-button" data-i18next="settings.access-point.save"></button>
+                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+
+                <div class="box">
                     <h2 data-i18next="settings.restart.h2"></h2>
                     <form class="pure-form pure-form-aligned">
                         <div class="pure-controls">
