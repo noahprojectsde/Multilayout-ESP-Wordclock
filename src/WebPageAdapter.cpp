@@ -658,6 +658,31 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_SET_ACCESS_POINT: {
+            // Payload: mode (3 digits), password present flag (3 digits),
+            // padded password text. An empty password keeps the current one.
+            const uint32_t mode = split(payload, length, 3);
+            if (!accessPointModeIsValid(mode)) {
+                Serial.printf("Ignoring invalid access point mode: %lu\n",
+                              static_cast<unsigned long>(mode));
+                break;
+            }
+            if (split(payload, length, 6)) {
+                char password[PAYLOAD_LENGTH] = {0};
+                payloadTextHandling(payload, length, password, 9);
+                if (strlen(password) < ACCESS_POINT_MIN_PASSWORD_LENGTH) {
+                    Serial.println("Ignoring access point password: too short");
+                    break;
+                }
+                strlcpy(G.accessPoint.password, password,
+                        sizeof(G.accessPoint.password));
+            }
+            G.accessPoint.mode = static_cast<AccessPointMode>(mode);
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
         case COMMAND_SET_BOOT: {
             G.bootLedBlink = split(payload, length, 3);
             G.bootLedSweep = split(payload, length, 6);

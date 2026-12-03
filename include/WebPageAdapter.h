@@ -47,6 +47,19 @@ public:
                 "Connection: close\r\n"
                 "\r\n");
             sendHtmlCode(client, html_code, html_size);
+        } else if (isAccessPointClient(client)) {
+            // Captive portal: every unknown URL of a client on our own access
+            // point (Android /generate_204, Apple /hotspot-detect.html,
+            // Windows /connecttest.txt, ...) is sent to the web interface.
+            snprintf(buf, sizeof(buf),
+                     "HTTP/1.1 302 Found\r\n"
+                     "Location: http://%s/\r\n"
+                     "Cache-Control: no-cache, no-store, must-revalidate\r\n"
+                     "Content-Length: 0\r\n"
+                     "Connection: close\r\n"
+                     "\r\n",
+                     WiFi.softAPIP().toString().c_str());
+            client->tcp->write(buf);
         } else {
             snprintf(buf, sizeof(buf),
                      "HTTP/1.1 404 Not Found\r\n"
@@ -57,6 +70,15 @@ public:
         }
 
         clientDisconnect(client);
+    }
+
+    //------------------------------------------------------------------------------
+
+    static bool isAccessPointClient(const WSclient_t *client) {
+        if ((WiFi.getMode() & WIFI_AP) == 0 || client->tcp == nullptr) {
+            return false;
+        }
+        return client->tcp->localIP() == WiFi.softAPIP();
     }
 
     //------------------------------------------------------------------------------

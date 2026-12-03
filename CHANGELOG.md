@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Persistent access point next to the home WiFi (AP+STA). Connecting to it opens a captive portal that leads straight to the full web interface. Modes in Settings > Own access point: always on (default), 10 minutes after power-up, only without home WiFi, off. The SSID is the hostname, the WPA2 password defaults to `word1234clock!` and can be changed in the web interface. The access point follows the router's channel automatically.
+- ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
+
 ## V5.0.0
 
 Version 5.0.0 is the first stable release of the 5.x line. It brings a new web interface, gradient and per-word colouring, a new render pipeline for colours and transitions, a WiFi setup portal that works without a home network, a reworked Home Assistant integration and many stability fixes. The changes in detail are listed under the release candidates rc.1 to rc.4 below.

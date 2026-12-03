@@ -284,17 +284,28 @@ void ClockWork::initLedStrip(uint8_t num) {
     }
 
 #ifdef ESP8266
+    // Hardware-driven methods where the pin allows it: bit-banging disables
+    // interrupts while the strip is written, which hurts WiFi (and the
+    // access point) on long strips.
+    constexpr uint8_t ESP8266_DMA_PIN = 3;   // RX
+    constexpr uint8_t ESP8266_UART1_PIN = 2; // D4
     if (num == Grbw) {
-        if (G.hardwarePins.led == LED_PIN) {
+        if (G.hardwarePins.led == ESP8266_DMA_PIN) {
             activeLedStrip =
                 new RgbwLedStripAdapter<Neo800KbpsMethod>(ledCount);
+        } else if (G.hardwarePins.led == ESP8266_UART1_PIN) {
+            activeLedStrip =
+                new RgbwLedStripAdapter<NeoEsp8266Uart1Ws2812xMethod>(ledCount);
         } else {
             activeLedStrip =
                 new RgbwLedStripAdapter<NeoEsp8266BitBangWs2812xMethod>(
                     ledCount, G.hardwarePins.led);
         }
-    } else if (G.hardwarePins.led == LED_PIN) {
+    } else if (G.hardwarePins.led == ESP8266_DMA_PIN) {
         activeLedStrip = new RgbLedStripAdapter<Neo800KbpsMethod>(ledCount);
+    } else if (G.hardwarePins.led == ESP8266_UART1_PIN) {
+        activeLedStrip =
+            new RgbLedStripAdapter<NeoEsp8266Uart1Ws2812xMethod>(ledCount);
     } else {
         activeLedStrip = new RgbLedStripAdapter<NeoEsp8266BitBangWs2812xMethod>(
             ledCount, G.hardwarePins.led);
@@ -1597,7 +1608,7 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_REQUEST_CONFIG_VALUES: {
-        DynamicJsonDocument config(1280);
+        DynamicJsonDocument config(1536);
         config["command"] = "config";
         config["ssid"] = network.getSSID();
         config["timeserver"] = G.timeserver;
@@ -1664,6 +1675,11 @@ void ClockWork::loop(struct tm &tm) {
         config["numOfRows"] = usedClockType->rowsWordMatrix();
         config["fireCooling"] = G.fireCooling;
         config["fireSparking"] = G.fireSparking;
+        config["apMode"] = static_cast<uint8_t>(G.accessPoint.mode);
+        config["apSsid"] = G.hostname;
+        config["apActive"] = network.accessPointActive();
+        config["apClients"] = network.accessPointClients();
+        config["apIp"] = network.accessPointIP();
 
         sendJsonToClient(G.client_nr, config);
         break;
@@ -1917,6 +1933,16 @@ void ClockWork::loop(struct tm &tm) {
         Serial.println(G.hostname);
         eeprom::write();
         network.changeHostname(G.hostname);
+        // The hostname doubles as the access point's SSID.
+        applyAccessPointSettings();
+        break;
+    }
+
+    case COMMAND_SET_ACCESS_POINT: {
+        eeprom::write();
+        Serial.printf("Access point mode: %u\n",
+                      static_cast<uint8_t>(G.accessPoint.mode));
+        applyAccessPointSettings();
         break;
     }
 

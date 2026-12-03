@@ -350,6 +350,23 @@ let TRANSLATION_EN_US = {
 			"until-restart": "Until Restart",
 			"deactivate": "Deactivate"
 		},
+		"access-point": {
+			"h2": "Own access point",
+			"help": "Besides your home Wi-Fi the clock can open its own Wi-Fi. " +
+				"Anyone who connects to it is taken straight to this page.",
+			"mode": "Access point",
+			"mode-always": "Always on",
+			"mode-after-boot": "10 minutes after power-up",
+			"mode-without-wifi": "Only without home Wi-Fi",
+			"mode-off": "Off",
+			"ssid": "Wi-Fi name (= hostname)",
+			"password": "New password",
+			"password-invalid": "The password must be 8 to 29 characters long.",
+			"status": "Status",
+			"status-active": "Active, IP {{ip}}, {{count}} device(s) connected",
+			"status-inactive": "Inactive",
+			"save": "Save setting"
+		},
 		"restart": {
 			"h2": "Restart / Reset",
 			"reset": "Restart",

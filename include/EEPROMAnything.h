@@ -83,6 +83,7 @@ void printConfig() {
     Serial.printf("bootLedSweep    : %u\n", G.bootLedSweep);
     Serial.printf("bootShowWifi    : %u\n", G.bootShowWifi);
     Serial.printf("bootShowIP    : %u\n", G.bootShowIP);
+    Serial.printf("apMode    : %u\n", static_cast<uint8_t>(G.accessPoint.mode));
     Serial.printf("ledPin    : %u\n", G.hardwarePins.led);
     Serial.printf("powerButtonPin    : %u\n", G.hardwarePins.powerButton);
     Serial.printf("modeButtonPin    : %u\n", G.hardwarePins.modeButton);

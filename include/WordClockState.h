@@ -1,4 +1,5 @@
 #pragma once
+#include "AccessPoint.h"
 #include "Arduino.h"
 #include "NumberFont.h"
 #include "version.gen.h"
@@ -241,6 +242,12 @@ enum ColorPosition : uint8_t {
     ColorPositionCount = 4,
 };
 
+struct AccessPointSettings {
+    uint16_t magic;
+    AccessPointMode mode;
+    char password[PAYLOAD_LENGTH];
+};
+
 struct GLOBAL {
     uint16_t sernr;
     uint16_t prog;
@@ -303,6 +310,7 @@ struct GLOBAL {
     uint8_t fireCooling;
     uint8_t fireSparking;
     uint8_t minuteLedCount;
+    AccessPointSettings accessPoint;
 };
 extern GLOBAL G;
 
@@ -431,6 +439,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_COLORIZE = 109,
     COMMAND_SET_SECONDS_FRAME = 110,
     COMMAND_SET_FIRE = 111,
+    COMMAND_SET_ACCESS_POINT = 112,
 
     COMMAND_SPEED = 152,
 
