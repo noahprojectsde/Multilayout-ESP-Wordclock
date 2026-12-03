@@ -918,7 +918,7 @@ void ClockWork::checkForValidLanguageVariant() {
     G.languageVariant[ItIs15] = false;
     G.languageVariant[ItIs20] = usedClockType->hasTwenty();
     G.languageVariant[ItIs40] = usedClockType->hasTwenty();
-    G.languageVariant[ItIs45] = usedClockType->hasDreiviertel();
+    G.languageVariant[ItIs45] = usedClockType->prefersDreiviertel();
 }
 
 //------------------------------------------------------------------------------
@@ -1676,7 +1676,7 @@ void ClockWork::loop(struct tm &tm) {
         config["fireCooling"] = G.fireCooling;
         config["fireSparking"] = G.fireSparking;
         config["apMode"] = static_cast<uint8_t>(G.accessPoint.mode);
-        config["apSsid"] = G.hostname;
+        config["apSsid"] = AP_SSID;
         config["apActive"] = network.accessPointActive();
         config["apClients"] = network.accessPointClients();
         config["apIp"] = network.accessPointIP();
@@ -1933,8 +1933,6 @@ void ClockWork::loop(struct tm &tm) {
         Serial.println(G.hostname);
         eeprom::write();
         network.changeHostname(G.hostname);
-        // The hostname doubles as the access point's SSID.
-        applyAccessPointSettings();
         break;
     }
 

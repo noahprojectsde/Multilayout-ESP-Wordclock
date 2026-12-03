@@ -163,7 +163,7 @@ static void beginDiscovery(JsonDocument &doc, const String &deviceId) {
     macConnection.add(deviceId);
     device["name"] = String(G.mqtt.clientId);
     device["sw"] = VERSION;
-    device["mdl"] = "Word Clock";
+    device["mdl"] = "WordClock";
     device["mf"] = "ESPWortuhr";
     device["cu"] = "http://" + WiFi.localIP().toString();
 

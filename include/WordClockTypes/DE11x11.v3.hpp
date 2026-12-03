@@ -22,7 +22,12 @@
 
 class De11x11V3_t : public De11x11_t {
 public:
+    // No separate minute LEDs: 121 LEDs, minutes only via the dots in the
+    // bottom row.
     virtual bool hasLed4x() override { return false; }
+
+    // 9:45 reads "viertel vor zehn" by default.
+    virtual bool prefersDreiviertel() override { return false; }
 
     //------------------------------------------------------------------------------
 
