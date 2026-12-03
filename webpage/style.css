@@ -93,6 +93,22 @@ a {
     background: var(--bg);
 }
 
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.bar .np-logo-bar {
+    flex: none;
+    width: 137px;
+    height: 16px;
+    padding-right: 14px;
+    border-right: 1px solid var(--line);
+    background-origin: content-box;
+    background-clip: content-box;
+}
+
 .brand {
     font-family: var(--mono);
     font-size: 13px;
@@ -788,6 +804,13 @@ input[type="range"] {
 
     .brand {
         line-height: 48px;
+    }
+
+    /* Only the dot mark of the logo */
+    .bar .np-logo-bar {
+        width: 25px;
+        padding-right: 10px;
+        background-size: auto 16px;
     }
 
     .tabs {

@@ -10,6 +10,7 @@
 - Screenshots in the README and the manual show the current web interface. `tools/capture_web_screenshots.mjs` renders them from the grunt build with a mocked clock.
 - ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
 
+- Web interface: noahprojects logo at the top left next to the WordClock name (only the mark on small screens), links point to wiki.noahprojects.de.
 ## V5.0.0
 
 Version 5.0.0 is the first stable release of the 5.x line. It brings a new web interface, gradient and per-word colouring, a new render pipeline for colours and transitions, a WiFi setup portal that works without a home network, a reworked Home Assistant integration and many stability fixes. The changes in detail are listed under the release candidates rc.1 to rc.4 below.
