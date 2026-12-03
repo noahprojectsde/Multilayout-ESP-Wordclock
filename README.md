@@ -11,21 +11,21 @@
 
 [🇬🇧 English](README.en.md) | 🇩🇪 Deutsch
 
-# ESP Wordclock
+# ESP WordClock
 
-<img src="pics/wortuhr-webpage-light.png" alt="Weboberfläche im hellen Modus, links am Desktop, rechts am Smartphone"/>
-<img src="pics/wortuhr-webpage-dark.png" alt="Weboberfläche im dunklen Modus, links am Desktop, rechts am Smartphone"/>
+<img src="pics/wordclock-webpage-light.png" alt="Weboberfläche im hellen Modus, links am Desktop, rechts am Smartphone"/>
+<img src="pics/wordclock-webpage-dark.png" alt="Weboberfläche im dunklen Modus, links am Desktop, rechts am Smartphone"/>
 
-Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Streifen (WS2812 oder SK6812).
+Firmware für eine mehrsprachige WordClock mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Streifen (WS2812 oder SK6812).
 
 ## Funktionen
 
 - **15 Sprachen und Dialekte** mit über 30 Frontlayouts
-- **Weboberfläche** im Liquid-Glass-Stil mit hellem und dunklem Modus, Seitenleiste am Desktop und Tab-Leiste am Smartphone, in sieben Sprachen
+- **Weboberfläche** schlicht und übersichtlich, mit Live-Vorschau der Front, hellem und dunklem Modus (folgt dem System, umschaltbar) und Tab-Leiste, in sieben Sprachen
 - **Farben:** Farbrad mit Helligkeit, Farbtemperatur und Favoriten. Farbmodi einfarbig, „Polychrom“ (Verlauf von Haupt- zu Zweitfarbe) und „Zufällig pro Wort“. RGB- und RGBW-LEDs
-- **Modi:** Wortuhr, Digitaluhr, Laufschrift, Symbole, Farbe, Regenbogen, Feuer, Sekundenanzeige und Sekundenrahmen
+- **Modi:** WordClock, Digitaluhr, Laufschrift, Symbole, Farbe, Regenbogen, Feuer, Sekundenanzeige und Sekundenrahmen
 - **Übergänge** zwischen den Minuten, z. B. Rollen, Überblenden, Laser, Matrix-Regen oder Feuerwerk
-- **Helligkeit** nach Uhrzeit oder automatisch über LDR oder BH1750
+- **Helligkeit** nach Uhrzeit, in acht Zeitfenstern
 - **Offline einstellen:** Über das Einrichtungsportal lassen sich Uhrzeit (vom Smartphone), Farbe, Frontlayout und Bauart ganz ohne Heimnetz einstellen, eine RTC hält die Zeit bei Stromausfall
 - **Home Assistant** über MQTT mit Auto-Discovery
 - **Updates** über die Weboberfläche ohne Kabel
@@ -41,8 +41,8 @@ Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32 oder ESP32-C3 und ei
 ## Schnellstart
 
 1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen.
-2. Mit dem WLAN `Connect_to_Wordclock` verbinden und im Portal das Heim-WLAN eintragen, oder dort ohne WLAN die Uhrzeit, Farbe und Front einstellen.
-3. Die Weboberfläche unter der angezeigten IP-Adresse öffnen.
+2. Mit dem WLAN `WordClock-Setup` verbinden und im Portal das Heim-WLAN eintragen, oder dort ohne WLAN die Uhrzeit, Farbe und Front einstellen.
+3. Die Weboberfläche unter http://wordclock.local oder der angezeigten IP-Adresse öffnen.
 
 ## Dokumentation
 

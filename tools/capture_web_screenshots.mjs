@@ -1,225 +1,176 @@
 #!/usr/bin/env node
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { spawn } from "node:child_process";
+/*
+ * Renders screenshots of the built web interface with Playwright.
+ *
+ * The page is loaded from the grunt build output and talks to a mocked
+ * WebSocket that answers like a clock with the default configuration
+ * (11 x 11 front, no minute LEDs, black background, hostname "wordclock"). The clock time is
+ * frozen, so the live preview always shows the same words.
+ *
+ * Usage:
+ *   rm -rf /tmp/wp && PIO_WEBPAGE_TEMP=/tmp/wp PIO_WEBPAGE_TARGET=/tmp/wp.inc \
+ *     PIO_ENV_NAME=ESP8266 npx grunt build
+ *   node tools/capture_web_screenshots.mjs /tmp/wp
+ *
+ * Output:
+ *   pics/wordclock-webpage-{light,dark}.png  (README, desktop + phone)
+ *   docs/Logos/WebFrontend*.png              (manual)
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { createRequire } from "node:module";
 
-const CHROMIUM = "/Applications/Chromium.app/Contents/MacOS/Chromium";
-const BASE_URL = process.argv[2] ?? "http://127.0.0.1:8080/";
-const OUTPUT_DIR = new URL("../docs/Logos/", import.meta.url);
-const WIDTH = 1280;
-const HEIGHT = 720;
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
 
-let nextId = 1;
+const BUILD_DIR = resolve(process.argv[2] ?? "/tmp/wp");
+const ROOT = new URL("../", import.meta.url);
+const PICS = new URL("pics/", ROOT);
+const DOCS = new URL("docs/Logos/", ROOT);
 
-function delay(ms) {
-	return new Promise(resolve => setTimeout(resolve, ms));
-}
+const FIXED_TIME = [2026, 11, 3, 20, 25, 0];
 
-async function waitForJson(url, timeoutMs = 10000) {
-	const started = Date.now();
-	while (Date.now() - started < timeoutMs) {
-		try {
-			const response = await fetch(url);
-			if (response.ok) return await response.json();
-		} catch {
-			// Chromium is still starting.
+const STATE = {
+	command: "set",
+	hsb00: 30, hsb01: 80, hsb02: 90,
+	hsb10: 0, hsb11: 0, hsb12: 0,
+	hsb20: 350, hsb21: 70, hsb22: 90,
+	effectBri: 50, effectSpeed: 5, prog: 1, colortype: 1,
+	hasSecondsFrame: false, bitmapSymbol: 7,
+};
+
+const CONFIG = {
+	command: "config",
+	ssid: "Heimnetz", timeserver: "europe.pool.ntp.org",
+	timezone: "CET-1CEST,M3.5.0,M10.5.0/3", hostname: "wordclock",
+	scrollingText: "HELLO",
+	h6: 60, h8: 100, h12: 100, h16: 100, h18: 80, h20: 60, h22: 40, h24: 20,
+	langVar0: 0, langVar1: 1, langVar2: 1, langVar3: 0, langVar4: 0,
+	layVar0: 0, layVar1: 0, layVar2: 1, layVar3: 0, layVar4: 0, layVar5: 1,
+	itIsVariant: 0, fireCooling: 65, fireSparking: 120,
+	secondVariant: 0, minuteVariant: 0, supportedMinuteVariants: 9,
+	clockTypeDef: 22, hasDreiviertel: true, hasTwenty: true,
+	isRomanLanguage: false, supportsSecondsFrame: false, hasWeatherLayout: false,
+	buildtype: 0, wType: 0, colortype: 1, effectBri: 50, effectSpeed: 5,
+	ledPin: 2, powerButtonPin: 255, modeButtonPin: 255, speedButtonPin: 255,
+	bootLedBlink: false, bootLedSweep: false, bootShowWifi: true, bootShowIP: true,
+	apMode: 1, apSsid: "Wordclock", apActive: true, apClients: 1, apIp: "4.3.2.1",
+};
+
+function mockClock({ time, state, config }) {
+	const RealDate = Date;
+	const fixed = new RealDate(...time).getTime();
+	window.Date = class extends RealDate {
+		constructor(...args) {
+			super(...(args.length ? args : [fixed]));
 		}
-		await delay(100);
-	}
-	throw new Error(`Timed out waiting for ${url}`);
+		static now() {
+			return fixed;
+		}
+	};
+	window.WebSocket = class {
+		static OPEN = 1;
+		constructor() {
+			this.readyState = 1;
+			setTimeout(() => this.onopen?.({}), 10);
+		}
+		send(data) {
+			const reply = msg => setTimeout(() => this.onmessage?.({ data: JSON.stringify(msg) }), 5);
+			const cmd = Number(String(data).slice(0, 3));
+			if (cmd === 201) reply(state);
+			if (cmd === 200) reply(config);
+		}
+		close() {}
+	};
 }
 
-function send(socket, method, params = {}) {
-	const id = nextId++;
-	socket.send(JSON.stringify({ id, method, params }));
-	return new Promise((resolve, reject) => {
-		const onMessage = event => {
-			const message = JSON.parse(event.data);
-			if (message.id !== id) return;
-			socket.removeEventListener("message", onMessage);
-			if (message.error) {
-				reject(new Error(`${method}: ${message.error.message}`));
-				return;
-			}
-			resolve(message.result);
-		};
-		socket.addEventListener("message", onMessage);
+async function openPage(browser, { width, height, theme, mobile = false }) {
+	const page = await browser.newPage({
+		viewport: { width, height },
+		deviceScaleFactor: 2,
+		isMobile: mobile,
+		hasTouch: mobile,
+		colorScheme: theme,
 	});
+	page.on("pageerror", error => console.error("page error:", error.message));
+	await page.addInitScript(mockClock, { time: FIXED_TIME, state: STATE, config: CONFIG });
+	await page.goto(`file://${BUILD_DIR}/index.html?lng=de`);
+	await page.waitForSelector("#preview-grid span.on");
+	await page.waitForTimeout(300);
+	return page;
 }
 
-async function connectToPage() {
-	const tabs = await waitForJson("http://127.0.0.1:9222/json/list");
-	const page = tabs.find(tab => tab.type === "page");
-	if (!page?.webSocketDebuggerUrl) throw new Error("No Chromium page target found");
-
-	const socket = new WebSocket(page.webSocketDebuggerUrl);
-	await new Promise((resolve, reject) => {
-		socket.addEventListener("open", resolve, { once: true });
-		socket.addEventListener("error", reject, { once: true });
-	});
-	return socket;
+async function showTab(page, tab) {
+	await page.click(`.tabs a[data-navigation="${tab}"]`);
+	await page.waitForTimeout(250);
 }
 
-async function navigate(socket) {
-	await send(socket, "Page.enable");
-	await send(socket, "Runtime.enable");
-	await send(socket, "Emulation.setDeviceMetricsOverride", {
-		width: WIDTH,
-		height: HEIGHT,
-		deviceScaleFactor: 1,
-		mobile: false,
-	});
-	await send(socket, "Page.navigate", { url: BASE_URL });
-	await delay(2000);
-	await send(socket, "Runtime.evaluate", {
-		expression: `
-			document.documentElement.style.scrollBehavior = 'auto';
-			document.body.style.scrollBehavior = 'auto';
-		`,
-		awaitPromise: false,
-	});
-	await assertPageLoaded(socket);
+/* Desktop and phone side by side on a neutral background. */
+async function composite(browser, theme, desktop, phone) {
+	const bg = theme === "dark" ? "#000" : "#e2e1dc";
+	const edge = theme === "dark" ? "#3c3c3a" : "#c8c7c2";
+	const img = buf => `data:image/png;base64,${buf.toString("base64")}`;
+	const page = await browser.newPage({ viewport: { width: 1009, height: 640 }, deviceScaleFactor: 2 });
+	await page.setContent(`<!doctype html><style>
+		body{margin:0;background:${bg};display:flex;gap:20px;padding:20px;width:max-content}
+		img{height:600px;border-radius:15px;outline:1px solid ${edge}}
+	</style><img src="${img(desktop)}"><img src="${img(phone)}">`);
+	await page.waitForFunction(() => [...document.images].every(i => i.complete));
+	const out = await page.locator("body").screenshot();
+	await page.close();
+	return out;
 }
 
-async function navigateSection(socket, section) {
-	await send(socket, "Runtime.evaluate", {
-		expression: `
-			(() => {
-				document.querySelectorAll('.section').forEach(sec => { sec.style.display = 'none'; });
-				const target = document.querySelector(${JSON.stringify(`.section-${section}`)});
-				if (!target) throw new Error('Missing section: ${section}');
-				target.style.display = 'block';
-
-				document.querySelectorAll('.pure-menu-link').forEach(link => {
-					link.classList.remove('pure-menu-selected');
-					link.removeAttribute('aria-current');
-				});
-				const nav = document.querySelector(${JSON.stringify(`a[data-navigation="${section}"]`)});
-				if (nav) {
-					nav.classList.add('pure-menu-selected');
-					nav.setAttribute('aria-current', 'page');
-				}
-				window.scrollTo(0, 0);
-			})()
-		`,
-		awaitPromise: false,
-	});
-	await delay(400);
-}
-
-async function assertPageLoaded(socket) {
-	const result = await send(socket, "Runtime.evaluate", {
-		expression: `
-			(() => {
-				const bodyText = document.body ? document.body.innerText : '';
-				return {
-					title: document.title,
-					hasLayout: Boolean(document.querySelector('.layout')),
-					hasTranslatedText: bodyText.includes('Funktionen') || bodyText.includes('Einstellungen') || bodyText.includes('Anzeigeoptionen'),
-					isChromiumErrorPage: bodyText.includes('Die Website ist nicht erreichbar') || bodyText.includes('ERR_ADDRESS_UNREACHABLE')
-				};
-			})()
-		`,
-		awaitPromise: false,
-		returnByValue: true,
-	});
-	const value = result.result?.value;
-	if (!value?.hasLayout || value.isChromiumErrorPage || !value.hasTranslatedText) {
-		throw new Error(`Web UI did not load correctly: ${JSON.stringify(value)}`);
+async function readmeShots(browser) {
+	for (const theme of ["light", "dark"]) {
+		const d = await openPage(browser, { width: 1200, height: 780, theme });
+		const desktop = await d.screenshot();
+		await d.close();
+		const p = await openPage(browser, { width: 390, height: 844, theme, mobile: true });
+		const phone = await p.screenshot();
+		await p.close();
+		await writeFile(new URL(`wordclock-webpage-${theme}.png`, PICS), await composite(browser, theme, desktop, phone));
 	}
 }
 
-async function jumpTo(socket, selector, offset = 16) {
-	await send(socket, "Runtime.evaluate", {
-		expression: `
-			(() => {
-				document.querySelectorAll('.section-connection-lost, .section-reboot-recommended')
-					.forEach(sec => { sec.style.display = 'none'; });
-				const element = document.querySelector(${JSON.stringify(selector)});
-				if (!element) throw new Error('Missing selector: ${selector}');
-				const top = element.getBoundingClientRect().top + window.scrollY - ${offset};
-				window.scrollTo(0, Math.max(0, top));
-			})()
-		`,
-		awaitPromise: false,
-	});
-	await delay(250);
-}
+async function docShots(browser) {
+	const page = await openPage(browser, { width: 900, height: 900, theme: "light" });
+	const shoot = async (target, file) => {
+		await target.scrollIntoViewIfNeeded();
+		const box = await target.boundingBox();
+		const pad = 16;
+		const clip = { x: box.x - pad, y: box.y - pad, width: box.width + 2 * pad, height: box.height + 2 * pad };
+		await writeFile(new URL(file, DOCS), await page.screenshot({ clip }));
+	};
+	const group = (selector, file) =>
+		shoot(page.locator(selector).locator("xpath=ancestor::*[contains(@class,'grp')][1]"), file);
 
-async function screenshot(socket, filename) {
-	const result = await send(socket, "Page.captureScreenshot", {
-		format: "png",
-		fromSurface: true,
-		captureBeyondViewport: false,
-	});
-	await writeFile(new URL(filename, OUTPUT_DIR), Buffer.from(result.data, "base64"));
+	await showTab(page, "functions");
+	await group("#mode-symbol", "WebFrontendFunctionsModes.png");
+	await page.click("label[for=mode-symbol]");
+	await page.waitForTimeout(200);
+	await shoot(page.locator("#symbol-box"), "WebFrontendSymbolMode.png");
+
+	await showTab(page, "frontoptions");
+	await group("#buildtype", "WebFrontendFrontBuildType.png");
+
+	await showTab(page, "settings");
+	await group("#led-pin", "WebFrontendHardwarePins.png");
+	await group("#timeserver", "WebFrontendTimeServer.png");
+	await group("#timezone", "WebFrontendTimezone.png");
+	await group("#ssid", "WebFrontendWifi.png");
+	await page.close();
 }
 
 async function main() {
-	await mkdir(OUTPUT_DIR, { recursive: true });
-	const userDataDir = await mkdtemp(join(tmpdir(), "wortuhr-chromium-"));
-	const chromium = spawn(CHROMIUM, [
-		"--headless=new",
-		"--remote-debugging-port=9222",
-		`--user-data-dir=${userDataDir}`,
-		"--disable-gpu",
-		"--no-first-run",
-		"--no-default-browser-check",
-		`--window-size=${WIDTH},${HEIGHT}`,
-		"about:blank",
-	], {
-		stdio: ["ignore", "ignore", "pipe"],
-	});
-
+	await mkdir(PICS, { recursive: true });
+	await mkdir(DOCS, { recursive: true });
+	const browser = await chromium.launch();
 	try {
-		const socket = await connectToPage();
-		await navigate(socket);
-
-		await navigateSection(socket, "functions");
-		await jumpTo(socket, ".section-functions", 80);
-		await screenshot(socket, "WebFrontendFunctionsModes.png");
-
-		await send(socket, "Runtime.evaluate", {
-			expression: `
-				(() => {
-					const modeSymbol = document.getElementById('mode-symbol');
-					if (modeSymbol) modeSymbol.checked = true;
-					const symbolBox = document.getElementById('symbol-box');
-					if (symbolBox) symbolBox.style.display = 'block';
-				})()
-			`,
-			awaitPromise: false,
-		});
-		await delay(250);
-		await jumpTo(socket, "#symbol-box", 120);
-		await screenshot(socket, "WebFrontendSymbolMode.png");
-
-		await navigateSection(socket, "frontoptions");
-		await jumpTo(socket, "#buildtype", 300);
-		await screenshot(socket, "WebFrontendFrontBuildType.png");
-
-		await navigateSection(socket, "settings");
-		await jumpTo(socket, "#led-pin", 150);
-		await screenshot(socket, "WebFrontendHardwarePins.png");
-
-		await jumpTo(socket, "#timeserver", 150);
-		await screenshot(socket, "WebFrontendTimeServer.png");
-
-		await jumpTo(socket, "#timezone", 150);
-		await screenshot(socket, "WebFrontendTimezone.png");
-
-		await jumpTo(socket, "#auto-bright-enabled", 150);
-		await screenshot(socket, "WebFrontendAutoBrightness.png");
-
-		await jumpTo(socket, "#ssid", 150);
-		await screenshot(socket, "WebFrontendWifi.png");
-
-		socket.close();
+		await readmeShots(browser);
+		await docShots(browser);
 	} finally {
-		chromium.kill("SIGTERM");
-		await delay(300);
-		await rm(userDataDir, { recursive: true, force: true });
+		await browser.close();
 	}
 }
 

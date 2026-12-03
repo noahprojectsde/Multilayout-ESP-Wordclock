@@ -6,6 +6,7 @@
 - New web interface: live preview of the front, hairlines instead of cards, light and dark theme (follows the system, sun/moon button to switch). No more light sensor settings; brightness follows the time of day.
 - Access point: fixed SSID `Wordclock`. The password is changed in a dialog with confirmation.
 - New defaults: layout `Ger11x11V3` without separate minute LEDs (121 LEDs), wiring from bottom left (`MIRROR_FRONT_HORIZONTAL`), 9:45 as "viertel vor zehn". Default hostname `wordclock`, name "WordClock" throughout.
+- Screenshots in the README and the manual show the current web interface. `tools/capture_web_screenshots.mjs` renders them from the grunt build with a mocked clock.
 - ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
 
 ## V5.0.0
