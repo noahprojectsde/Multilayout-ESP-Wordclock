@@ -2,7 +2,8 @@
  * wm_strings_wordclock.h
  * German strings and the WordClock look for the WiFiManager setup portal.
  * Based on wm_strings_en.h of WiFiManager (tzapu/WiFiManager, MIT license),
- * selected with -D WM_STRINGS_FILE in platformio.ini.
+ * selected with -D WM_STRINGS_FILE in platformio.ini. This folder is on the
+ * include path of the WiFiManager library (-I in build_flags).
  *
  * @author Creator tzapu
  * @author tablatronix
