@@ -1,0 +1,78 @@
+name: Release Firmware
+
+# Builds the ESP8266 firmware for a published release and attaches it as
+# wordclock-esp8266.bin. The browser installer picks up that asset.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to (re)build"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-${{ runner.os }}-ESP8266-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-${{ runner.os }}-ESP8266-
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio
+
+      - name: Build ESP8266
+        run: pio run -e ESP8266
+
+      - name: Attach firmware to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          cp .pio/build/ESP8266/firmware.bin dist/wordclock-esp8266.bin
+          cp .pio/build/ESP8266/firmware.elf dist/wordclock-esp8266.elf
+          (cd dist && sha256sum wordclock-esp8266.bin > wordclock-esp8266.bin.sha256)
+          gh release upload "$TAG" dist/* --clobber
+
+      # Optional: lets the installer page update right away instead of on its
+      # next scheduled check. Needs a fine-grained token with "Contents: write"
+      # on the installer repository, stored as secret INSTALLER_DISPATCH_TOKEN.
+      - name: Notify installer page
+        env:
+          TOKEN: ${{ secrets.INSTALLER_DISPATCH_TOKEN }}
+          INSTALLER_REPO: ${{ vars.INSTALLER_REPO || 'noahprojectsde/wordclock-flasher' }}
+        if: env.TOKEN != ''
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$INSTALLER_REPO/dispatches" \
+            -d "{\"event_type\":\"firmware-release\",\"client_payload\":{\"tag\":\"$TAG\"}}"
