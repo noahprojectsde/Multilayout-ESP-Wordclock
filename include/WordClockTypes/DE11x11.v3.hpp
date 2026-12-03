@@ -17,21 +17,18 @@
  *  7  | E L F N E U N V I E R
  *  8  | W A C H T Z E H N R S
  *  9  | B S E C H S F M U H R
- *  X  | E V * X * N * S * P I
+ *  X  | E V F X R N Z S L P I
+ *
+ * The bottom row is not used by any word and stays dark.
  */
 
 class De11x11V3_t : public De11x11_t {
 public:
-    // No separate minute LEDs: 121 LEDs, minutes only via the dots in the
-    // bottom row.
+    // No separate minute LEDs and no minute display: 121 LEDs.
     virtual bool hasLed4x() override { return false; }
 
     // 9:45 reads "viertel vor zehn" by default.
     virtual bool prefersDreiviertel() override { return false; }
-
-    //------------------------------------------------------------------------------
-
-    virtual bool hasMinuteInWords() override { return true; }
 
     //------------------------------------------------------------------------------
 
@@ -131,22 +128,6 @@ public:
 
         case FrontWord::hour_12:
             setFrontMatrixWord(4, 1, 5);
-            break;
-
-        case FrontWord::m_num4:
-            setFrontMatrixWord(10, 2, 2);
-            [[fallthrough]];
-
-        case FrontWord::m_num3:
-            setFrontMatrixWord(10, 4, 4);
-            [[fallthrough]];
-
-        case FrontWord::m_num2:
-            setFrontMatrixWord(10, 6, 6);
-            [[fallthrough]];
-
-        case FrontWord::m_num1:
-            setFrontMatrixWord(10, 8, 8);
             break;
 
         default:

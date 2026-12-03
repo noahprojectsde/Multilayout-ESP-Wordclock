@@ -54,8 +54,9 @@ int main() {
     }
 
     check(!layout->hasMinuteLeds(), "no separate minute LEDs");
-    check(layout->supportsMinuteVariant(MinuteVariant::InWords),
-          "minutes via the dots in the bottom row");
+    check(!layout->supportsMinuteVariant(MinuteVariant::InWords),
+          "bottom row holds letters only, no minute dots");
+    check(layout->supportedMinuteVariantMask() == 1, "minute display off only");
     check(layout->numPixelsOnStrip() == 121, "121 LEDs on the strip");
     check(!layout->prefersDreiviertel(), "9:45 reads viertel vor");
 

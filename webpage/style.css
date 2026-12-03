@@ -295,10 +295,6 @@ a {
     color: var(--acc);
 }
 
-.grid .star::before {
-    content: "·";
-}
-
 .minute-dots {
     display: flex;
     gap: 18px;
