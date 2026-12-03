@@ -296,6 +296,7 @@ void handlePortalClock() {
             "<form action='/exit' method='get'>"
             "<button class='g'>Ohne WLAN weiter</button></form>";
     page += FPSTR(HTTP_BACKBTN);
+    page += FPSTR(HTTP_WORDCLOCK_CREDIT);
     page += FPSTR(HTTP_END);
 
     server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -311,6 +312,7 @@ void configurePortal() {
     wifiManager.setMenu(portalMenu);
     wifiManager.setCustomMenuHTML(PORTAL_MENU_HTML);
     wifiManager.setCustomHeadElement(PORTAL_TIME_SCRIPT);
+    wifiManager.setCustomBodyFooter(HTTP_WORDCLOCK_CREDIT);
     wifiManager.setWebServerCallback(registerPortalRoutes);
 }
 } // namespace
