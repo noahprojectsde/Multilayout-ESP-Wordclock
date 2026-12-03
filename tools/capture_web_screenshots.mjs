@@ -135,8 +135,10 @@ async function readmeShots(browser) {
 
 async function docShots(browser) {
 	const page = await openPage(browser, { width: 900, height: 900, theme: "light" });
+	// The sticky header would cover sections scrolled to the top.
+	await page.addStyleTag({ content: ".bar { position: static !important; }" });
 	const shoot = async (target, file) => {
-		await target.scrollIntoViewIfNeeded();
+		await target.evaluate(el => el.scrollIntoView({ block: "center" }));
 		const box = await target.boundingBox();
 		const pad = 16;
 		const clip = { x: box.x - pad, y: box.y - pad, width: box.width + 2 * pad, height: box.height + 2 * pad };
@@ -144,6 +146,8 @@ async function docShots(browser) {
 	};
 	const group = (selector, file) =>
 		shoot(page.locator(selector).locator("xpath=ancestor::*[contains(@class,'grp')][1]"), file);
+
+	await group(".bri-select", "WebFrontendBrightness.png");
 
 	await showTab(page, "functions");
 	await group("#mode-symbol", "WebFrontendFunctionsModes.png");
@@ -159,6 +163,7 @@ async function docShots(browser) {
 	await group("#timeserver", "WebFrontendTimeServer.png");
 	await group("#timezone", "WebFrontendTimezone.png");
 	await group("#ssid", "WebFrontendWifi.png");
+	await group("#ap-password-button", "WebFrontendAccessPoint.png");
 	await page.close();
 }
 
