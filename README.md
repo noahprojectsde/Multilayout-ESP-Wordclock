@@ -2,7 +2,7 @@
 
 # WordClock
 
-<a href="https://noahprojects.de"><picture>
+<a href="https://wiki.noahprojects.de"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="pics/noahprojects-logo-dark.png">
   <img src="pics/noahprojects-logo-light.png" alt="noahprojects" height="40">
 </picture></a>
@@ -78,4 +78,4 @@ BSD-3: Die Software darf frei verwendet, verändert und weitergegeben werden, so
 
 ---
 
-WordClock by noahprojects · [noahprojects.de](https://noahprojects.de)
+WordClock by noahprojects · [wiki.noahprojects.de](https://wiki.noahprojects.de)
