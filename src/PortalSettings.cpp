@@ -16,30 +16,30 @@ const ClockTypeLabel CLOCK_TYPE_LABELS[] = {
     {"bn-9-8", "🇧🇩 9 × 8"},
     {"ch-10-11", "🇨🇭 10 x 11"},
     {"ch-10-11-v2", "🇨🇭 10 x 11 Version 2"},
-    {"ch-10-11-zh", "🇨🇭 10 x 11 Zurich German"},
+    {"ch-10-11-zh", "🇨🇭 10 x 11 Zürichdeutsch"},
     {"en-08-08", "🇬🇧 8 × 8"},
     {"en-10-11", "🇬🇧 10 × 11"},
     {"en-11-12", "🇬🇧 11 × 12"},
-    {"es-08-08-cuarto", "🇪🇸 8 × 8 Quarter hours"},
+    {"es-08-08-cuarto", "🇪🇸 8 × 8 Viertelstunden"},
     {"es-10-11", "🇪🇸 10 × 11"},
     {"fr-10-11", "🇫🇷 10 x 11"},
     {"de-08-08", "🇩🇪 8 × 8"},
-    {"de-08-08-viertel", "🇩🇪 8 × 8 Quarter hours"},
+    {"de-08-08-viertel", "🇩🇪 8 × 8 Viertelstunden"},
     {"de-10-11", "🇩🇪 10 × 11"},
     {"de-10-11-alt", "🇩🇪 10 × 11 Alternative"},
-    {"de-10-11-bayerisch", "🇩🇪 10 × 11 Bavarian"},
+    {"de-10-11-bayerisch", "🇩🇪 10 × 11 Bayerisch"},
     {"de-10-11-clock", "🇩🇪 10 × 11 Clock"},
     {"de-10-11-mrrioes", "🇩🇪 10 × 11 mrrioes"},
     {"de-10-11-nero", "🇩🇪 10 × 11 Nero"},
-    {"de-10-11-schwaebisch", "🇩🇪 10 × 11 Swabian Style"},
+    {"de-10-11-schwaebisch", "🇩🇪 10 × 11 Schwäbisch"},
     {"de-11-11", "🇩🇪 11 × 11"},
-    {"de-11-11-schwaebisch", "🇩🇪 11 × 11 Swabian Style"},
+    {"de-11-11-schwaebisch", "🇩🇪 11 × 11 Schwäbisch"},
     {"de-11-11-v2", "🇩🇪 11 × 11 Version 2"},
     {"de-11-11-v3", "🇩🇪 11 × 11 Version 3"},
     {"de-13-13", "🇩🇪 13 × 13"},
     {"de-16-8", "🇩🇪 16 × 8"},
     {"de-16-18", "🇩🇪 16 × 18"},
-    {"de-22-11-weather", "🇩🇪 22 × 11 Weather"},
+    {"de-22-11-weather", "🇩🇪 22 × 11 Wetter"},
     {"hu-10-10", "🇭🇺 10 x 10"},
     {"it-10-11", "🇮🇹 10 × 11"},
     {"nl-10-11", "🇳🇱 10 × 11"},
@@ -61,20 +61,20 @@ const ClockTypeOption CLOCK_TYPE_OPTIONS[] = {
 };
 
 const char *const LAYOUT_LABELS[] = {
-    "Invert Minute Counting Direction",
-    "Mirror Word Clock Vertically",
-    "Mirror Word Clock Horizontally",
-    "Flip Horizontally and Vertically Layout",
-    "Add Extra LED per Row",
-    "Rows placed in meanders",
+    "Minutenzählrichtung umkehren",
+    "WordClock vertikal spiegeln",
+    "WordClock horizontal spiegeln",
+    "Horizontales und vertikales Layout drehen",
+    "Extra LED pro Reihe hinzufügen",
+    "Reihen in Mäander angeordnet",
 };
 
 const char *const BUILD_TYPE_LABELS[] = {
-    "Each LED corresponds to one letter",
-    "Every second LED corresponds to one letter",
-    "Two LEDs per letter",
-    "Three LEDs per letter",
-    "Four LEDs per letter",
+    "Jede LED entspricht einem Buchstaben",
+    "Jede zweite LED entspricht einem Buchstaben",
+    "Zwei LEDs pro Buchstabe",
+    "Drei LEDs pro Buchstabe",
+    "Vier LEDs pro Buchstabe",
 };
 
 constexpr uint8_t LAYOUT_COUNT =
@@ -120,12 +120,12 @@ String render() {
     snprintf(colorValue, sizeof(colorValue), "#%02X%02X%02X", rgb.R, rgb.G,
              rgb.B);
 
-    String html = "<label for='color'>Color</label>"
+    String html = "<label for='color'>Farbe</label>"
                   "<input type='color' id='color' name='color' value='";
     html += colorValue;
     html += "' style='height:3em;padding:2px'>";
 
-    html += "<label for='clocktype'>Choice of Clock Variant</label>"
+    html += "<label for='clocktype'>Uhrvariante</label>"
             "<select id='clocktype' name='clocktype'>";
     for (const ClockTypeOption &option : CLOCK_TYPE_OPTIONS) {
         html += "<option value='" + String(option.id) + "'";
@@ -150,7 +150,7 @@ String render() {
         html += "</label>";
     }
 
-    html += "<br/><label for='buildtype'>Buildtype</label>"
+    html += "<br/><label for='buildtype'>Bauart</label>"
             "<select id='buildtype' name='buildtype'>";
     for (uint8_t i = 0; i < BUILD_TYPE_COUNT; i++) {
         html += "<option value='" + String(i) + "'";
@@ -162,8 +162,8 @@ String render() {
         html += "</option>";
     }
     html += "</select>"
-            "<p><small>Changes to the matrix size are only applied when the "
-            "clock is restarted.</small></p>";
+            "<p><small>Änderungen der Matrixgröße werden erst nach einem "
+            "Neustart der Uhr übernommen.</small></p>";
     return html;
 }
 

@@ -30,7 +30,8 @@ const char PORTAL_TIME_SCRIPT[] =
     "x.send();})();</script>";
 
 const char PORTAL_MENU_HTML[] =
-    "<form action='/clock' method='get'><button>Clock</button></form><br/>";
+    "<form action='/clock' method='get'><button class='g'>Uhr ohne WLAN "
+    "einstellen</button></form><br/>";
 
 constexpr time_t MIN_VALID_TIME = 1700000000;
 
@@ -249,14 +250,14 @@ void handlePortalClock() {
             value = server.arg(name);
             return true;
         });
-        status = "Settings saved";
+        status = "Einstellungen gespeichert";
     }
 
     time_t manualTime = 0;
     if (server.hasArg("time") &&
         parseLocalTime(server.arg("time"), manualTime)) {
         applyPortalTime(manualTime);
-        status = "Time saved";
+        status = "Uhrzeit gespeichert";
     }
 
     time_t now = time(nullptr);
@@ -266,32 +267,34 @@ void handlePortalClock() {
     snprintf(timeValue, sizeof(timeValue), "%02d:%02d", tm.tm_hour, tm.tm_min);
 
     String page = FPSTR(HTTP_HEAD_START);
-    page.replace(FPSTR(T_v), "Clock");
+    page.replace(FPSTR(T_v), "Uhr einstellen");
     page += FPSTR(HTTP_STYLE);
     page += PORTAL_TIME_SCRIPT;
     String headEnd = FPSTR(HTTP_HEAD_END);
     headEnd.replace(FPSTR(T_c), "");
     page += headEnd;
-    page += "<h3>Clock</h3>";
+    page += "<h1>Uhr einstellen</h1><h3>Ohne WLAN</h3>";
     if (status.length() > 0) {
         page += "<div class='msg S'>" + status + "</div>";
     }
     if (now >= MIN_VALID_TIME) {
-        page += "<p>Current time: " + String(timeValue) + "</p>";
+        page +=
+            "<p class='lead'>Aktuelle Uhrzeit: " + String(timeValue) + "</p>";
     }
     if (portalRenderSettings) {
         page += "<form action='/clock' method='post'>"
                 "<input type='hidden' name='settings' value='1'>";
         page += portalRenderSettings();
-        page += "<button type='submit'>Save settings</button></form><br/>";
+        page += "<button type='submit'>Einstellungen "
+                "speichern</button></form><br/>";
     }
     page += "<form action='/clock' method='get'>"
-            "<label for='time'>Time</label>"
+            "<label for='time'>Uhrzeit</label>"
             "<input type='time' id='time' name='time' required value='";
     page += timeValue;
-    page += "'><button type='submit'>Save time</button></form><br/>"
+    page += "'><button type='submit'>Uhrzeit speichern</button></form><br/>"
             "<form action='/exit' method='get'>"
-            "<button>Continue without WiFi</button></form>";
+            "<button class='g'>Ohne WLAN weiter</button></form>";
     page += FPSTR(HTTP_BACKBTN);
     page += FPSTR(HTTP_END);
 
