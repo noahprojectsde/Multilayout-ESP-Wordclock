@@ -27,4 +27,16 @@ public:
     void setup(const char *hostname);
     void startConfigPortal();
     void loop();
+
+    /*
+     * Persistent access point next to the station connection. mode is an
+     * AccessPointMode value; the access point only starts with a WPA2
+     * password of at least 8 characters. Calling this again (e.g. after the
+     * password or the hostname changed) restarts a running access point.
+     */
+    void configureAccessPoint(uint8_t mode, const char *ssid,
+                              const char *password);
+    bool accessPointActive() const;
+    uint8_t accessPointClients() const;
+    String accessPointIP() const;
 };

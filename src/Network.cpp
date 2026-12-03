@@ -1,6 +1,8 @@
 #include "Network.h"
 
-#include "Config.h" // WIFI_VERBOSE, MANUAL_WIFI_SETTINGS, CP_* ...
+#include "AccessPoint.h"
+#include "Config.h" // WIFI_VERBOSE, MANUAL_WIFI_SETTINGS, CP_*, AP_* ...
+#include <DNSServer.h>
 #include <WiFiManager.h>
 
 #if defined(ESP8266)
@@ -31,6 +33,172 @@ const char PORTAL_MENU_HTML[] =
     "<form action='/clock' method='get'><button>Clock</button></form><br/>";
 
 constexpr time_t MIN_VALID_TIME = 1700000000;
+
+//------------------------------------------------------------------------------
+// Persistent access point
+//------------------------------------------------------------------------------
+
+// 4.3.2.1 instead of 192.168.4.1: it can never collide with the home network's
+// subnet, and Android only shows the captive-portal prompt reliably for a
+// non-private gateway address.
+const IPAddress AP_IP(4, 3, 2, 1);
+const IPAddress AP_NETMASK(255, 255, 255, 0);
+constexpr uint8_t DNS_PORT = 53;
+constexpr uint32_t AP_CHECK_INTERVAL_MS = 1000;
+constexpr uint32_t AP_AFTER_BOOT_MS = AP_AFTER_BOOT_MINUTES * 60UL * 1000UL;
+// Short WiFi hiccups should not open the fallback access point.
+constexpr uint32_t AP_WIFI_LOST_DELAY_MS = 30UL * 1000UL;
+
+DNSServer dnsServer;
+
+struct {
+    uint8_t mode = 0;
+    char ssid[33] = {0};
+    char password[65] = {0};
+    bool active = false;
+    uint8_t channel = 0;
+    uint32_t lastCheck = 0;
+    uint32_t wifiLostSince = 0;
+    bool restartPending = false;
+} ap;
+
+// Keeps access point changes out of the SDK's flash config while in scope.
+// The ESP32 core has no getter; there the core default (persistent) is
+// restored.
+class NonPersistentWifi {
+public:
+    NonPersistentWifi() {
+#if defined(ESP8266)
+        previous = WiFi.getPersistent();
+#endif
+        WiFi.persistent(false);
+    }
+    ~NonPersistentWifi() { WiFi.persistent(previous); }
+
+private:
+    bool previous = true;
+};
+
+bool accessPointPasswordValid() {
+    return strlen(ap.password) >= ACCESS_POINT_MIN_PASSWORD_LENGTH;
+}
+
+uint8_t currentStaChannel() {
+    if (WiFi.status() == WL_CONNECTED) {
+        return WiFi.channel();
+    }
+    return 0;
+}
+
+void stopAccessPoint() {
+    if (!ap.active) {
+        return;
+    }
+    dnsServer.stop();
+    NonPersistentWifi nonPersistent;
+    WiFi.softAPdisconnect(true);
+    WiFi.enableAP(false);
+    ap.active = false;
+    ap.channel = 0;
+    Serial.println("Access point stopped");
+}
+
+void startAccessPoint() {
+    // The radio can only be on one channel at a time, so the access point has
+    // to follow the station. Without a station connection any channel works.
+    uint8_t channel = currentStaChannel();
+    if (channel == 0) {
+        channel = 1;
+    }
+
+    // Don't write the access point config to flash on every (re)start; it is
+    // rebuilt from G.accessPoint on each boot anyway.
+    NonPersistentWifi nonPersistent;
+    WiFi.mode(WIFI_AP_STA);
+    WiFi.softAPConfig(AP_IP, AP_IP, AP_NETMASK);
+    const bool started = WiFi.softAP(ap.ssid, ap.password, channel);
+    if (!started) {
+        Serial.println("Access point could not be started");
+        WiFi.enableAP(false);
+        return;
+    }
+
+    // Resolve every name to the clock, so the operating systems' connectivity
+    // checks land on our web server and trigger the captive portal.
+    dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
+    dnsServer.start(DNS_PORT, "*", AP_IP);
+
+    ap.active = true;
+    ap.channel = channel;
+    Serial.printf("Access point \"%s\" started on channel %u, IP %s\n", ap.ssid,
+                  channel, AP_IP.toString().c_str());
+}
+
+bool accessPointWanted(uint32_t now) {
+    if (!accessPointPasswordValid()) {
+        return false;
+    }
+
+    switch (static_cast<AccessPointMode>(ap.mode)) {
+    case AccessPointMode::Always:
+        return true;
+
+    case AccessPointMode::AfterBoot:
+        // Don't pull the rug out from under someone who is still using it.
+        return now < AP_AFTER_BOOT_MS ||
+               (ap.active && WiFi.softAPgetStationNum() > 0);
+
+    case AccessPointMode::WithoutWifi:
+        if (WiFi.status() == WL_CONNECTED) {
+            ap.wifiLostSince = 0;
+            return ap.active && WiFi.softAPgetStationNum() > 0;
+        }
+        if (ap.wifiLostSince == 0) {
+            ap.wifiLostSince = now == 0 ? 1 : now;
+        }
+        return ap.active || now - ap.wifiLostSince >= AP_WIFI_LOST_DELAY_MS;
+
+    case AccessPointMode::Off:
+    default:
+        return false;
+    }
+}
+
+void updateAccessPoint() {
+    const uint32_t now = millis();
+    if (now - ap.lastCheck < AP_CHECK_INTERVAL_MS && !ap.restartPending) {
+        return;
+    }
+    ap.lastCheck = now;
+
+    if (ap.restartPending) {
+        ap.restartPending = false;
+        stopAccessPoint();
+    }
+
+    const bool wanted = accessPointWanted(now);
+    if (!wanted) {
+        stopAccessPoint();
+        return;
+    }
+
+    if (!ap.active) {
+        startAccessPoint();
+        return;
+    }
+
+    // The router switched channels (auto channel, reboot): the SDK moves the
+    // radio with the station, so restart the access point on the new channel
+    // to keep beacons and client state consistent. Clients reconnect on their
+    // own after a few seconds.
+    const uint8_t staChannel = currentStaChannel();
+    if (staChannel != 0 && staChannel != ap.channel) {
+        Serial.printf("WiFi channel changed %u -> %u, moving access point\n",
+                      ap.channel, staChannel);
+        stopAccessPoint();
+        startAccessPoint();
+    }
+}
 
 void applyPortalTime(time_t utc) {
     if (utc < MIN_VALID_TIME || !portalSetTime) {
@@ -200,7 +368,8 @@ void Network::setup(const char *hostname) {
 #else
     wifiManager.autoConnect(CP_SSID);
 #endif
-    // explicitly disable AP, esp defaults to STA+AP
+    // explicitly disable AP, esp defaults to STA+AP. The persistent access
+    // point is (re)started from loop() according to its configured mode.
     WiFi.enableAP(false);
 
 #if defined(ESP8266)
@@ -222,4 +391,30 @@ void Network::startConfigPortal() {
 #endif
 }
 
-void Network::loop() { wifiManager.process(); }
+void Network::loop() {
+    wifiManager.process();
+    updateAccessPoint();
+    if (ap.active) {
+        dnsServer.processNextRequest();
+    }
+}
+
+void Network::configureAccessPoint(uint8_t mode, const char *ssid,
+                                   const char *password) {
+    ap.mode = mode;
+    strlcpy(ap.ssid, ssid, sizeof(ap.ssid));
+    strlcpy(ap.password, password, sizeof(ap.password));
+    ap.wifiLostSince = 0;
+    // Apply on the next loop() so a web request that triggered this can still
+    // be answered before the access point goes down.
+    ap.restartPending = ap.active;
+    ap.lastCheck = millis() - AP_CHECK_INTERVAL_MS;
+}
+
+bool Network::accessPointActive() const { return ap.active; }
+
+uint8_t Network::accessPointClients() const {
+    return ap.active ? WiFi.softAPgetStationNum() : 0;
+}
+
+String Network::accessPointIP() const { return AP_IP.toString(); }

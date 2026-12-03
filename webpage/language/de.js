@@ -350,6 +350,23 @@ let TRANSLATION_DE_DE = {
 			"until-restart": "Bis zum Neustart",
 			"deactivate": "Ausschalten"
 		},
+		"access-point": {
+			"h2": "Eigener Access Point",
+			"help": "Die Uhr kann zusätzlich zum Heim-WLAN ein eigenes WLAN öffnen. " +
+				"Wer sich damit verbindet, landet automatisch auf dieser Seite.",
+			"mode": "Access Point",
+			"mode-always": "Immer an",
+			"mode-after-boot": "10 Minuten nach dem Start",
+			"mode-without-wifi": "Nur ohne Heim-WLAN",
+			"mode-off": "Aus",
+			"ssid": "WLAN-Name (= Hostname)",
+			"password": "Neues Passwort",
+			"password-invalid": "Das Passwort muss 8 bis 29 Zeichen lang sein.",
+			"status": "Status",
+			"status-active": "Aktiv, IP {{ip}}, {{count}} Gerät(e) verbunden",
+			"status-inactive": "Inaktiv",
+			"save": "Einstellung speichern"
+		},
 		"restart": {
 			"h2": "Neu starten / Zurücksetzen",
 			"reset": "Neu starten",

@@ -84,6 +84,8 @@ void ensureMinuteVariant();
 void ensureWhiteType();
 void ensureMinuteLedCount();
 void ensureWeatherData();
+void ensureAccessPointSettings();
+void applyAccessPointSettings();
 
 LedStripInterface *activeLedStrip = nullptr;
 
@@ -267,6 +269,47 @@ void ensureTimezone() {
     if (!timezoneIsValid()) {
         strlcpy(G.timezone, TZ_Europe_Berlin, sizeof(G.timezone));
     }
+}
+
+//------------------------------------------------------------------------------
+
+void setDefaultAccessPointSettings() {
+    G.accessPoint.magic = ACCESS_POINT_SETTINGS_MAGIC;
+    G.accessPoint.mode = static_cast<AccessPointMode>(AP_DEFAULT_MODE);
+    strlcpy(G.accessPoint.password, AP_DEFAULT_PASSWORD,
+            sizeof(G.accessPoint.password));
+}
+
+bool accessPointPasswordIsValid(const char *password, size_t size) {
+    const size_t len = strnlen(password, size);
+    if (len == size || len < ACCESS_POINT_MIN_PASSWORD_LENGTH) {
+        return false;
+    }
+    for (size_t i = 0; i < len; i++) {
+        const unsigned char c = password[i];
+        if (c < 32 || c > 126) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void ensureAccessPointSettings() {
+    if (G.accessPoint.magic == ACCESS_POINT_SETTINGS_MAGIC &&
+        accessPointModeIsValid(static_cast<uint8_t>(G.accessPoint.mode)) &&
+        accessPointPasswordIsValid(G.accessPoint.password,
+                                   sizeof(G.accessPoint.password))) {
+        return;
+    }
+
+    Serial.println("Access point settings missing in EEPROM, using defaults");
+    setDefaultAccessPointSettings();
+    eeprom::write();
+}
+
+void applyAccessPointSettings() {
+    network.configureAccessPoint(static_cast<uint8_t>(G.accessPoint.mode),
+                                 G.hostname, G.accessPoint.password);
 }
 
 //------------------------------------------------------------------------------
@@ -525,6 +568,7 @@ void setup() {
     ensureBuildType();
     ensureWhiteType();
     ensureMinuteLedCount();
+    ensureAccessPointSettings();
 
     //-------------------------------------
 
@@ -676,6 +720,7 @@ void setup() {
         }
         setDefaultHardwarePins();
         i2cBus::setDefaultPins(G.i2cSdaPin, G.i2cSclPin);
+        setDefaultAccessPointSettings();
 
         eeprom::write();
         Serial.println("EEPROM written");
@@ -776,6 +821,7 @@ void setup() {
         led.setBitmapSymbol(WLAN100, HsbColor(0.66f, 1.0f, 0.2f));
     }
     network.setup(G.hostname);
+    applyAccessPointSettings();
 #if WIFI_VERBOSE
     int strength = network.getQuality();
     Serial.printf("Signal strength: %i\n", strength);
