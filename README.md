@@ -2,12 +2,17 @@
 
 # WordClock
 
+<a href="https://noahprojects.de"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pics/noahprojects-logo-dark.png">
+  <img src="pics/noahprojects-logo-light.png" alt="noahprojects" height="40">
+</picture></a>
+
 **WordClock by noahprojects**
 
 <img src="pics/wordclock-webpage-light.png" alt="Weboberfläche im hellen Modus, links am Desktop, rechts am Smartphone"/>
 <img src="pics/wordclock-webpage-dark.png" alt="Weboberfläche im dunklen Modus, links am Desktop, rechts am Smartphone"/>
 
-Firmware für eine WordClock mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Streifen (WS2812 oder SK6812). Voreingestellt ist eine 11 × 11-Front ohne separate Minuten-LEDs (121 LEDs, LED 0 unten links, Reihen im Mäander) an einem Wemos D1 Mini, Datenpin GPIO2 (D4).
+Firmware für eine WordClock mit Wemos D1 Mini und WS2812B-LED-Streifen. Voreingestellt ist eine 11 × 11-Front ohne separate Minuten-LEDs (121 LEDs, LED 0 unten links, Reihen im Mäander), Datenpin GPIO2 (D4).
 
 ## Funktionen
 
@@ -17,10 +22,11 @@ Firmware für eine WordClock mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Stre
 - **Modi:** WordClock, Digitaluhr, Laufschrift, Symbole, Farbe, Regenbogen, Feuer, Sekundenanzeige und Sekundenrahmen
 - **Übergänge** zwischen den Minuten, z. B. Rollen, Überblenden, Laser, Matrix-Regen oder Feuerwerk
 - **Helligkeit** nach Uhrzeit, in acht Zeitfenstern
+- **WLAN-Setup:** Beim ersten Start öffnet die Uhr das WLAN `WordClock-Setup` mit einer Einrichtungsseite im Design der Weboberfläche
 - **Offline einstellen:** Über das Einrichtungsportal lassen sich Uhrzeit (vom Smartphone), Farbe, Frontlayout und Bauart ganz ohne Heimnetz einstellen, eine RTC hält die Zeit bei Stromausfall
 - **15 Sprachen und Dialekte** mit über 30 Frontlayouts
 - **Home Assistant** über MQTT mit Auto-Discovery
-- **Updates** über die Weboberfläche ohne Kabel
+- **Updates** über die Flash-Seite oder die Weboberfläche
 
 <p align="center">
 <img src="pics/ModeWordclock.png" alt="Wordclock" width="300"/> <img src="pics/ModeDigitalClock.gif" alt="DigitalClock" width="300"/>
@@ -32,31 +38,41 @@ Firmware für eine WordClock mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Stre
 
 ## Installation
 
-Am einfachsten über den **[Web-Installer](https://noahprojectsde.github.io/wordclock-flasher/)**: Wemos D1 Mini per USB anschließen, in Chrome oder Edge öffnen, installieren. Die Firmware kommt aus dem neuesten [Release](https://github.com/noahprojectsde/Multilayout-ESP-Wordclock/releases).
+Die Firmware wird über die **[Flash-Seite](https://noahprojectsde.github.io/wordclock-flasher/)** direkt aus dem Browser aufgespielt, ohne Software zu installieren:
 
-Selbst bauen mit PlatformIO:
+1. Wemos D1 Mini per USB-Datenkabel anschließen.
+2. [Flash-Seite](https://noahprojectsde.github.io/wordclock-flasher/) in Chrome oder Edge öffnen und **Neu installieren** wählen.
+3. Für spätere Updates dort **Update** wählen, die Einstellungen bleiben erhalten.
 
-```sh
-git clone https://github.com/noahprojectsde/Multilayout-ESP-Wordclock
-cd Multilayout-ESP-Wordclock
-pio run -e ESP8266 -t upload
-```
+Details: [Installation](docs/Installation.md)
 
-## Einrichtung
+## WLAN-Setup
 
-1. Mit dem WLAN `WordClock-Setup` verbinden und im Portal das Heim-WLAN eintragen, oder dort ohne WLAN Uhrzeit, Farbe und Front einstellen.
-2. Die Weboberfläche unter http://wordclock.local oder der angezeigten IP-Adresse öffnen.
-3. Zusätzlich ist die Uhr über ihr eigenes WLAN `Wordclock` erreichbar (Passwort `word1234clock!`, unter *Einstellungen → Eigener Access Point* änderbar), dann unter http://4.3.2.1.
+<img src="pics/wordclock-setup-portal-light.png" alt="WLAN-Setup am Smartphone: Startseite, WLAN-Auswahl und Uhr ohne WLAN einstellen"/>
+
+1. Mit dem WLAN `WordClock-Setup` verbinden, die Einrichtungsseite öffnet sich automatisch.
+2. **WLAN einrichten** wählen und das Heim-WLAN eintragen. Alternativ mit **Uhr ohne WLAN einstellen** Uhrzeit, Farbe und Front direkt setzen.
+3. Danach ist die Weboberfläche unter http://wordclock.local oder der angezeigten IP-Adresse erreichbar.
+4. Zusätzlich hat die Uhr ihr eigenes WLAN `Wordclock` (Passwort `word1234clock!`, unter *Einstellungen → Eigener Access Point* änderbar), dann unter http://4.3.2.1.
+
+Details: [Einrichtung](docs/Einrichtung.md)
 
 ## Dokumentation
 
-- **[Anleitung (PDF)](docs/Anleitung.pdf):** Installation, Hardware, Pins, Weboberfläche, Fehlersuche
-- **[Changelog](CHANGELOG.md):** Änderungen je Version
-- **[Wiki des Originalprojekts](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki):** ausführliche Beschreibung aller Frontlayouts, der Konfiguration und von MQTT
+| Seite | Inhalt |
+|---|---|
+| [Installation](docs/Installation.md) | Firmware aufspielen und aktualisieren |
+| [Einrichtung](docs/Einrichtung.md) | WLAN-Setup, eigenes WLAN der Uhr, Zurücksetzen |
+| [Weboberfläche](docs/Weboberflaeche.md) | Alle Tabs und Einstellungen |
+| [Hardware](docs/Hardware.md) | Bauteile, Verdrahtung, Pins |
+| [Smart Home](docs/SmartHome.md) | Home Assistant über MQTT |
+| [Fehlersuche](docs/Fehlersuche.md) | Häufige Probleme und Lösungen |
+| [Anleitung (PDF)](docs/Anleitung.pdf) | Alles zusammen zum Ausdrucken |
+| [Changelog](CHANGELOG.md) | Änderungen je Version |
 
 ## Credits und Lizenz
 
-Dieses Projekt basiert auf [Multilayout-ESP-Wordclock](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock) von ESPWortuhr und allen Mitwirkenden. Die Weboberfläche, der Access Point und die Voreinstellungen wurden für diese Version überarbeitet.
+Dieses Projekt basiert auf [Multilayout-ESP-Wordclock](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock) von ESPWortuhr und allen Mitwirkenden. Die Weboberfläche, das WLAN-Setup, der Access Point und die Voreinstellungen wurden für diese Version überarbeitet.
 
 BSD-3: Die Software darf frei verwendet, verändert und weitergegeben werden, solange der Copyright-Hinweis erhalten bleibt. Details in [LICENSE](LICENSE).
 

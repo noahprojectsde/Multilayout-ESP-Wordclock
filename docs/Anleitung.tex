@@ -86,7 +86,7 @@
 
 \chapter{Einleitung}
 
-Diese Anleitung soll helfen, eine mehrsprachige WordClock zu bauen, die auf einem ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Mikrocontroller und einer programmierbaren LED-Leiste (WS2812 oder SK6812) basiert. Dieses Projekt wurde über mehrere Jahre von einer Vielzahl von Mitwirkenden auf GitHub entwickelt und frei zur Verfügung gestellt.\\
+Diese Anleitung soll helfen, eine mehrsprachige WordClock zu bauen, die auf einem Wemos D1 Mini (ESP8266) und einem programmierbaren LED-Streifen (WS2812B) basiert. Dieses Projekt wurde über mehrere Jahre von einer Vielzahl von Mitwirkenden auf GitHub entwickelt und frei zur Verfügung gestellt.\\
 Eine WordClock (auch als Wortuhr bekannt) ist ein schönes DIY-Projekt für Anfänger, das Technologie und Design kombiniert, um eine funktionale und ästhetisch ansprechende Uhr zu schaffen. Egal, ob Sie Anfänger oder erfahrener Bastler sind, dieses Projekt ist eine großartige Gelegenheit, Ihre Fähigkeiten unter Beweis zu stellen und etwas wirklich Besonderes zu schaffen. Die Gestaltungsmöglichkeiten liegen vor allem im Rahmen und in der Wahl der Oberfläche der Uhr.
 
 \section{Hauptfunktionen}
@@ -141,95 +141,60 @@ Zusätzlich können im Web-Frontend die Minutenzählrichtung, horizontale oder v
 
 \section{Voraussetzungen}
 
-Die folgende Hardware/Software wird für dieses Projekt benötigt:
-
-\subsubsection{Hardware}
+Die folgende Hardware wird für dieses Projekt benötigt. Software muss nicht installiert werden, die Firmware wird über den Browser aufgespielt.
 
 \begin{itemize}
-    \item NodeMCU oder vergleichbares Board mit ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Chip
-    \item WS2812B RGB-LED-Streifen oder SK6812 RGBW-Streifen
+    \item Wemos D1 Mini (ESP8266)
+    \item WS2812B-LED-Streifen, 121 LEDs für die 11 \(\times\) 11-Front
     \item Stromversorgung 5 V / 2 A
     \item Optional: DS3231 (Echtzeituhr, für den Offline-Betrieb)
 \end{itemize}
 
-\subsubsection{Software}
+\chapter{Installation}
 
-\begin{itemize}
-    \item PlatformIO Core oder IDE (bspw. Visual Studio Code)
-    \item Node.js
-    \item Git
-\end{itemize}
-
-\chapter{Installation der WordClock-Software}
-
-\section{Erstmaliges Aufspielen einer Binary}
-Für das erstmalige Aufspielen stehen auf der GitHub-Seite rechts unter \say{Releases} fertige Versionen der Software zur Verfügung. Programme zum Aufspielen der Binary findet man z.B. unter \say{https://github.com/nodemcu/nodemcu-flasher}.
-
-\section{Windows}
+\section{Firmware aufspielen}
+Die Firmware wird über die Flash-Seite \href{https://noahprojectsde.github.io/wordclock-flasher/}{noahprojectsde.github.io/wordclock-flasher} direkt aus dem Browser auf den Wemos D1 Mini übertragen. Eine Programmierumgebung ist nicht nötig, die Seite verwendet immer die neueste veröffentlichte Version.
 
 \begin{enumerate}
-    \item Installieren Sie die aktuellsten Versionen von PlatformIO, Node.js und Git manuell
-    \item Dadurch wird Visual Studio Code installiert, mit einem PlatformIO-Symbol (Ameisenkopf/Alien) in der Seitenleiste
-    \item Gehen Sie zu \say{Quick Access / Miscellaneous} und geben Sie den Befehl \say{Clone Git Project} ein, und geben Sie \href{https://github.com/noahprojectsde/Multilayout-ESP-Wordclock}{https://github.com/noahprojectsde/Multilayout-ESP-Wordclock} als URL ein
-    \item Gehen Sie dann zu \say{Projekte}, fügen Sie das neue Projekt mit \say{Vorhandenes hinzufügen} zur Liste hinzu und klicken Sie auf \say{Öffnen}.
-    \item In der PlatformIO-Seitenleiste erscheint nun \say{Project Tasks}. Wählen Sie den Befehl \say{General / Upload} (dauert ein paar Minuten, die Software wird zuerst erstellt).
-    \item Schließen Sie den ESP8266 über USB an. Wenn die WordClock-Software erstellt ist, wird sie auf dem ESP installiert.
+    \item Den Wemos D1 Mini per USB-Datenkabel an den Computer anschließen.
+    \item Die Flash-Seite in Chrome oder Edge öffnen. Unter Android funktioniert Chrome mit einem USB-OTG-Adapter.
+    \item \say{Neu installieren} wählen, den seriellen Anschluss des D1 Mini auswählen und die Installation starten. Dabei wird der Speicher vollständig gelöscht.
+    \item Nach etwa einer Minute startet die Uhr neu und öffnet das WLAN-Setup.
 \end{enumerate}
 
-\section{macOS}
-
-Der einfachste Weg ist die Installation mit \say{Homebrew}:
-
-\begin{lstlisting}
-    brew install platformio
-    brew install node
-    git clone https://github.com/noahprojectsde/Multilayout-ESP-Wordclock
-    cd Multilayout-ESP-Wordclock
-    pio run -t upload
-\end{lstlisting}
-
-Dabei ist der ESP über USB angeschlossen. Die WordClock-Software wird dabei mittels PlatformIO erstellt und auf den ESP übertragen.
-
-\section{Linux}
-
-\begin{lstlisting}
-    python3 -c "$(curl -fsSL https://raw.githubusercontent.com/ platformio/platformio/master/scripts/get-platformio.py)"
-    sudo apt install npm
-    git clone https://github.com/noahprojectsde/Multilayout-ESP-Wordclock
-    cd Multilayout-ESP-Wordclock
-    pio run -t upload
-\end{lstlisting}
-
-Dabei ist der ESP über USB angeschlossen. Die WordClock-Software wird dabei mittels PlatformIO erstellt und auf den ESP übertragen.
-
-\section{Erster Start und WLAN-Einrichtung}
-Nach dem erfolgreichen Aufspielen startet die Uhr neu. Falls noch keine WLAN-Daten hinterlegt sind, erstellt sie ein eigenes WLAN für die Einrichtung. Die Standard-SSID ist \say{WordClock-Setup} (\texttt{CP\_SSID} in \texttt{include/Config.h}).
+\section{WLAN-Setup}
+Beim ersten Start öffnet die Uhr das offene WLAN \say{WordClock-Setup}. Wer sich mit dem Smartphone oder Laptop damit verbindet, bekommt automatisch die Einrichtungsseite angezeigt. Öffnet sie sich nicht von selbst, im Browser \texttt{http://192.168.4.1} aufrufen.
 
 \begin{enumerate}
-    \item Mit Smartphone oder Laptop mit dem WLAN der Uhr verbinden.
-    \item Falls sich kein Anmeldefenster öffnet, im Browser \say{http://192.168.4.1} aufrufen.
-    \item Das heimische WLAN auswählen und die Zugangsdaten eintragen.
-    \item Nach dem Speichern startet die Uhr neu und verbindet sich mit dem Heimnetzwerk.
-    \item Die danach verwendete IP-Adresse wird in der Grundeinstellung beim Start als Laufschrift ausgegeben.
+    \item \say{WLAN einrichten} wählen, das Heim-WLAN aus der Liste antippen und das Passwort eingeben.
+    \item \say{Speichern und verbinden}: Die Uhr verbindet sich mit dem Heim-WLAN und zeigt danach ihre IP-Adresse als Laufschrift an.
+    \item Die Weboberfläche ist anschließend unter \texttt{http://wordclock.local} oder der angezeigten IP-Adresse erreichbar.
 \end{enumerate}
 
-\section{Update der Firmware über das Web-Frontend}
-Mit der Software ist es möglich, die Firmware \textbf{OTA} (over the air), über den in der Uhr eingebauten Webserver zu aktualisieren. Dies ist in den meisten Fällen einfacher als das direkte Flashen.
-Ausschlaggebend für diese Vorgehensweise ist, dass die Uhr über WLAN erreichbar ist. Die Update-Schnittstelle ist dann über die Adresse
-http://<IP-Adresse der Uhr>:81/update erreichbar (Beispiel: http://192.168.4.1:81/update). Die Adresse der Uhr wird in der Grundeinstellung beim Start als Laufschrift ausgegeben.
+Ohne Heim-WLAN lassen sich über \say{Uhr ohne WLAN einstellen} die Uhrzeit (vom Smartphone übernommen), Farbe, Frontlayout und Bauart setzen. \say{Ohne WLAN weiter} beendet das Setup, die Uhr läuft dann ohne Netzwerk. Mit einer DS3231-Echtzeituhr bleibt die Zeit auch bei Stromausfall erhalten.
 
-\section{Optionaler Zugriffsschutz für das Web-Frontend}
-Das Web-Frontend kann bereits in der Firmware-Konfiguration mit HTTP-Basic-Auth geschützt werden. Dazu werden in \texttt{include/Config.h} im Abschnitt \say{Web interface settings} die Werte \texttt{WEB\_PROTECTED}, \texttt{WEB\_USER} und \texttt{WEB\_PASSWORD} gesetzt. Ist \texttt{WEB\_PROTECTED} auf \texttt{true} gestellt, fragt die Uhr beim Zugriff auf Web-Frontend, Websocket-Verbindung und OTA-Update-Seite nach Benutzername und Passwort.
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=\linewidth]{Logos/SetupPortal.png}
+        \caption{WLAN-Setup: Start, WLAN-Auswahl und Einstellungen ohne WLAN}
+        \label{abb.SetupPortal}
+    \end{figure}
 
-Wichtig: Das Standardpasswort \texttt{CHANGE\_THIS\_PASSWORD} darf für eine produktiv verwendete Uhr nicht unverändert bleiben. Nach einer Änderung in \texttt{Config.h} muss die Firmware neu gebaut und auf die Uhr übertragen werden.
+Klappt die Verbindung nicht, etwa wegen eines falschen Passworts, erscheint das WLAN \say{WordClock-Setup} nach kurzer Zeit wieder.
+
+\section{Eigenes WLAN der Uhr}
+Zusätzlich zum Heim-WLAN öffnet die Uhr das WLAN \say{Wordclock} (Passwort \texttt{word1234clock!}). Damit ist sie auch ohne Router erreichbar, die Weboberfläche öffnet sich nach dem Verbinden automatisch oder unter \texttt{http://4.3.2.1}. Einstellungen dazu stehen im Abschnitt \ref{sec.EigenerAP}.
+
+\section{Updates}
+Neue Versionen werden ebenfalls über die Flash-Seite installiert, dann mit der Option \say{Update}. Dabei bleiben WLAN-Daten und Einstellungen erhalten.
 
 \chapter{Hardware}
 
 Für den Aufbau der WordClock wird folgende elektronische Hardware benötigt:
 
 \begin{itemize}
-    \item NodeMCU oder vergleichbares Board mit ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Chip
-    \item RGB-LED-Streifen WS2812B oder RGBW-Streifen SK6812
+    \item Wemos D1 Mini (ESP8266)
+    \item WS2812B-LED-Streifen, 121 LEDs für die 11 \(\times\) 11-Front
     \item Stromversorgung 5 V / 2 A
     \item Optional: Hardware-Taster für Power, Modus und Geschwindigkeit/Farbe
     \item Optional: DS3231 (Echtzeituhr, für Offline-Betrieb)
@@ -257,7 +222,7 @@ Die erste LED wird nun mit einer Diode in der Plus-Leitung betrieben. Die Durchl
 Das heißt, die erste LED wird sozusagen als Pegelanpassung missbraucht.
 
 \section{Anschlussbeispiel}
-Der Datenpin des LED-Streifens ist beim ESP8266 in der Grundeinstellung GPIO2 (D4 am Wemos D1 Mini bzw. NodeMCU) und wird über die UART1-Hardware angesteuert. GPIO3 (RX) wird per DMA angesteuert, jeder andere GPIO per Bit-Bang. Beim ESP32 ist GPIO3 voreingestellt. Wie auf dem Schaltbild muss eine Diode in die +5-V-Leitung der ersten LED. Die +5-V-Leitung zwischen der ersten und zweiten LED muss durchtrennt werden (aber nur diese, nicht Daten und GND!).
+Der Datenpin des LED-Streifens ist beim ESP8266 in der Grundeinstellung GPIO2 (D4 am Wemos D1 Mini bzw. NodeMCU) und wird über die UART1-Hardware angesteuert. GPIO3 (RX) wird per DMA angesteuert, jeder andere GPIO per Bit-Bang. Wie auf dem Schaltbild muss eine Diode in die +5-V-Leitung der ersten LED. Die +5-V-Leitung zwischen der ersten und zweiten LED muss durchtrennt werden (aber nur diese, nicht Daten und GND!).
 Am zweiten Streifen wird dann zusätzlich vom Netzteil +5 V eingespeist. Die LEDs vom ersten Streifen werden dann sozusagen \say{rückwärts} mit den nötigen +5 V versorgt.
 
     \begin{figure} [h]
@@ -286,7 +251,7 @@ Die Firmware kann den Datenpin des LED-Streifens und drei optionale Hardware-Tas
         \hline
         Funktion & Standard-GPIO & Hinweis \\
         \hline
-        LED-Streifen & GPIO2 (ESP8266), GPIO3 (ESP32) & Auf dem ESP8266 entspricht GPIO2 dem Pin D4. \\
+        LED-Streifen & GPIO2 & Entspricht dem Pin D4 am Wemos D1 Mini. \\
         \hline
         Power-Taste & 255 (aus) & Taster gegen GND; wird per internem Pull-up gelesen. \\
         \hline
@@ -303,7 +268,7 @@ Die Taster werden mit \texttt{INPUT\_PULLUP} betrieben. Ein Taster verbindet den
 
 \subsection{Echtzeituhr (RTC)}
 
-Eine optionale DS3231-Echtzeituhr wird am I2C-Bus angeschlossen, beim ESP8266 an SDA = D2 und SCL = D1. Die I2C-Pins werden in \texttt{include/Config.h} festgelegt.
+Eine optionale DS3231-Echtzeituhr wird am I2C-Bus angeschlossen, beim ESP8266 an SDA = D2 und SCL = D1.
 
 \subsection{Geeignete Pins je Controller}
 
@@ -311,39 +276,14 @@ Die folgenden Empfehlungen beziehen sich auf die in diesem Projekt verwendeten C
 
 \subsubsection{ESP8266 / ESP8285}
 
-Für ESP8266-Boards akzeptiert die Firmware GPIO0 bis GPIO16. Empfehlenswert sind:
+Die Firmware akzeptiert GPIO0 bis GPIO16. Empfehlenswert sind:
 
 \begin{itemize}
-    \item LED-Streifen: Standard GPIO3/RX. Alternativ GPIO4, GPIO5, GPIO12, GPIO13 oder GPIO14.
-    \item Hardware-Taster: GPIO4, GPIO5, GPIO12, GPIO13 oder GPIO14. GPIO2 ist als Standard für die Power-Taste nutzbar, darf beim Booten aber nicht auf LOW gezogen werden.
+    \item LED-Streifen: Standard GPIO2 (D4). Alternativ GPIO3 (RX), GPIO4, GPIO5, GPIO12, GPIO13 oder GPIO14.
+    \item Hardware-Taster: GPIO4, GPIO5, GPIO12, GPIO13 oder GPIO14. GPIO2 ist bereits durch den LED-Streifen belegt.
     \item Nicht verwenden: GPIO6 bis GPIO11, da diese üblicherweise mit dem Flash-Speicher verbunden sind.
     \item Mit Vorsicht verwenden: GPIO0, GPIO2 und GPIO15 sind Boot-Strapping-Pins. Falsche Pegel beim Einschalten können den Bootvorgang verhindern. GPIO16 hat keinen normalen internen Pull-up und ist deshalb für die Taster-Schaltung nicht empfohlen.
 \end{itemize}
-
-\subsubsection{ESP32}
-
-Für ESP32-Boards akzeptiert die Firmware GPIO0 bis GPIO39. Empfehlenswert sind:
-
-\begin{itemize}
-    \item LED-Streifen: GPIO4, GPIO13 bis GPIO19, GPIO21 bis GPIO23, GPIO25 bis GPIO27, GPIO32 oder GPIO33. GPIO3 bleibt als Standard aus Kompatibilitätsgründen möglich, liegt aber oft auf RX0.
-    \item Hardware-Taster: GPIO4, GPIO13 bis GPIO19, GPIO21 bis GPIO23, GPIO25 bis GPIO27, GPIO32 oder GPIO33.
-    \item Nicht verwenden: GPIO6 bis GPIO11, da diese üblicherweise mit dem SPI-Flash verbunden sind.
-    \item Nicht für den LED-Streifen verwenden: GPIO34 bis GPIO39, da diese nur Eingang sind. Für Taster sind sie nur mit externem Pull-up geeignet, da sie keine internen Pull-up-/Pull-down-Widerstände besitzen.
-    \item Mit Vorsicht verwenden: GPIO0, GPIO2, GPIO5, GPIO12 und GPIO15 sind Boot-Strapping-Pins. GPIO1 und GPIO3 sind die Standard-UART-Pins und können die serielle Ausgabe stören.
-\end{itemize}
-
-\subsubsection{ESP32-C3}
-
-Der ESP32-C3 besitzt GPIO0 bis GPIO21. Auch wenn die Weboberfläche höhere Zahlen nicht verhindert, sollten nur tatsächlich vorhandene Pins des Boards verwendet werden. Empfehlenswert sind:
-
-\begin{itemize}
-    \item LED-Streifen und Hardware-Taster: GPIO0, GPIO1, GPIO3, GPIO4, GPIO5, GPIO6, GPIO7, GPIO10, GPIO11, GPIO20 oder GPIO21, sofern diese Pins auf dem verwendeten Board herausgeführt sind.
-    \item Nicht verwenden: GPIO12 bis GPIO17, da diese üblicherweise mit SPI-Flash oder PSRAM verbunden sind.
-    \item Mit Vorsicht verwenden: GPIO2, GPIO8 und GPIO9 sind Boot-Strapping-Pins. GPIO18 und GPIO19 sind standardmäßig für USB-JTAG vorgesehen.
-    \item Hinweis zu den Standard-Pins: GPIO13 und GPIO14 sind auf ESP32-C3-Boards häufig nicht als freie GPIOs nutzbar. Für ESP32-C3 sollten die Button-Pins daher vor dem Verdrahten auf geeignete freie GPIOs geändert werden.
-\end{itemize}
-
-Die Einschränkungen orientieren sich an den GPIO-Hinweisen der Espressif-Dokumentation für ESP32 und ESP32-C3 sowie den bekannten ESP8266-Boot- und Flash-Pins.
 
 \subsection{Bedienung der Hardware-Taster}
 
@@ -417,7 +357,7 @@ Sobald eine LED-Anzahl größer als 0 eingetragen ist, kann die Sekundenanzeige 
 
 \subsection{Boot-Optionen}
 
-Im Bereich \say{Boot} wird festgelegt, was beim Neustart sichtbar sein soll. Die LEDs können kurz aufblitzen, einmal durchlaufen, während der Netzwerksuche ein WLAN-Symbol anzeigen und nach erfolgreicher Verbindung die IP-Adresse ausgeben. Die IP-Anzeige ist besonders hilfreich, wenn die Uhr per Browser konfiguriert oder ein OTA-Update gestartet werden soll.
+Im Bereich \say{Boot} wird festgelegt, was beim Neustart sichtbar sein soll. Die LEDs können kurz aufblitzen, einmal durchlaufen, während der Netzwerksuche ein WLAN-Symbol anzeigen und nach erfolgreicher Verbindung die IP-Adresse ausgeben. Die IP-Anzeige ist besonders hilfreich, wenn die Uhr per Browser konfiguriert oder die Uhr ohne Hostname gesucht wird.
 
 \section{Verbinden der Uhr mit dem eigenen WLAN}
 Nach dem erfolgreichen Verbinden kann die Uhr nach Eingabe der angezeigten IP-Adresse in einem Browser konfiguriert werden. Dabei kann die Uhr auch mit dem eigenen WLAN Netz verbunden werden.
@@ -432,7 +372,7 @@ Die WLAN-Konfiguration befindet sich im Web-Frontend unter \say{Einstellungen} i
     \end{figure}
  
 \section{Hostname}
-Unter \say{Einstellungen} im Bereich \say{Hostname} wird der Name festgelegt, unter dem sich die Uhr im Netzwerk anmeldet. Die Voreinstellung ist \say{wordclock}, das Web-Frontend ist damit unter \texttt{http://wordclock.local} erreichbar. Ein neuer Hostname wird gespeichert und sofort übernommen, ein Neustart ist nicht nötig; auf ESP32-Boards verbindet sich die Uhr dabei kurz neu mit dem WLAN. In Netzwerken mit mDNS-Unterstützung ist das Web-Frontend anschließend auch ohne IP-Adresse unter \texttt{http://<Hostname>.local} erreichbar. Werden mehrere Uhren im selben Netzwerk betrieben, sollte jede einen eigenen Hostnamen erhalten.
+Unter \say{Einstellungen} im Bereich \say{Hostname} wird der Name festgelegt, unter dem sich die Uhr im Netzwerk anmeldet. Die Voreinstellung ist \say{wordclock}, das Web-Frontend ist damit unter \texttt{http://wordclock.local} erreichbar. Ein neuer Hostname wird gespeichert und sofort übernommen, ein Neustart ist nicht nötig; In Netzwerken mit mDNS-Unterstützung ist das Web-Frontend anschließend auch ohne IP-Adresse unter \texttt{http://<Hostname>.local} erreichbar. Werden mehrere Uhren im selben Netzwerk betrieben, sollte jede einen eigenen Hostnamen erhalten.
 
 \section{Zeitserver (NTP Server)}
 Falls die Uhr an das eigene WLAN mit Internet angebunden wird, kann ein Zeitserver hinterlegt werden. Dieser sorgt dafür, dass die Uhrzeit zyklisch sekundengenau gestellt wird. 
@@ -468,7 +408,7 @@ Die Helligkeit wird im Web-Frontend unter \say{Farben} im Bereich \say{Helligkei
         \label{abb.WebFrontendBrightness}
     \end{figure}
 
-\section{Eigener Access Point}
+\section{Eigener Access Point}\label{sec.EigenerAP}
 Zusätzlich zum Heim-WLAN kann die Uhr ein eigenes WLAN mit dem festen Namen \say{Wordclock} öffnen. Wer sich damit verbindet, landet über ein Captive Portal direkt im Web-Frontend; die Uhr ist dann unter \texttt{http://4.3.2.1} erreichbar. Das Standardpasswort ist \texttt{word1234clock!}. Es wird unter \say{Einstellungen} im Bereich \say{Eigener Access Point} über die Schaltfläche \say{Passwort ändern} in einem Dialog mit Wiederholung geändert und muss 8 bis 29 Zeichen lang sein.
 
 Der Access Point kann immer an sein, nur in den ersten 10 Minuten nach dem Start, nur solange das Heim-WLAN nicht erreichbar ist, oder ganz aus.
@@ -488,7 +428,7 @@ Für Wetter-Frontplatten kann im Bereich \say{Wetter} ein OpenWeatherMap-API-Sch
 
 \section{Smart Home und MQTT}
 
-Die Uhr kann über MQTT in ein Smart-Home-System eingebunden werden. Im Web-Frontend befindet sich dafür der Bereich \say{Smart Home}. Dort werden MQTT aktiviert sowie Serveradresse, Port, Benutzername, Passwort, Client-ID und Topic gespeichert. Die MQTT-Zugangsdaten können alternativ bereits in \texttt{include/Config.h} vorkonfiguriert werden.
+Die Uhr kann über MQTT in ein Smart-Home-System eingebunden werden. Im Web-Frontend befindet sich dafür der Bereich \say{Smart Home}. Dort werden MQTT aktiviert sowie Serveradresse, Port, Benutzername, Passwort, Client-ID und Topic gespeichert.
 
 Über MQTT lassen sich grundlegende Funktionen wie Ein-/Ausschalten, Helligkeit, Farbe, Effekt bzw. Modus, Lauftext und Übergangseinstellungen steuern. Statuswerte wie aktuelle Farbe, Helligkeit, Modus, WLAN-Signal und Uptime werden ebenfalls veröffentlicht.
 
@@ -517,9 +457,7 @@ Im Bereich \say{Neu starten / Zurücksetzen} kann die Uhr direkt aus dem Web-Fro
         \hline
         Kein WLAN der Uhr sichtbar & Die Uhr neu starten und einige Sekunden warten. Falls bereits WLAN-Daten gespeichert sind, startet kein Captive Portal. Dann die aktuelle IP-Adresse verwenden oder die WLAN-Konfiguration im Web-Frontend erneut starten. \\
         \hline
-        Web-Frontend ist nicht erreichbar & Prüfen, ob sich Gerät und Uhr im gleichen Netzwerk befinden. Die beim Start angezeigte IP-Adresse verwenden und bei OTA-Updates den Port \texttt{:81} ergänzen. \\
-        \hline
-        Web-Frontend fragt nach Benutzername und Passwort & In \texttt{include/Config.h} ist \texttt{WEB\_PROTECTED} aktiviert. Mit den dort gesetzten Werten \texttt{WEB\_USER} und \texttt{WEB\_PASSWORD} anmelden. \\
+        Web-Frontend ist nicht erreichbar & Prüfen, ob sich Gerät und Uhr im gleichen Netzwerk befinden. Die beim Start angezeigte IP-Adresse oder \texttt{http://wordclock.local} verwenden. Alternativ mit dem WLAN \say{Wordclock} verbinden und \texttt{http://4.3.2.1} öffnen. \\
         \hline
         LEDs bleiben dunkel & 5-V-Versorgung, GND-Verbindung, Datenrichtung des LED-Streifens und den eingestellten LED-Pin prüfen. Bei optionalen Tastern darf kein Boot-Strapping-Pin dauerhaft auf LOW gezogen werden. \\
         \hline

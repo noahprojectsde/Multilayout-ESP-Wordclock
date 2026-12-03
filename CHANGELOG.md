@@ -8,6 +8,7 @@
 - New defaults: layout `Ger11x11V3` without separate minute LEDs (121 LEDs), wiring from bottom left (`MIRROR_FRONT_HORIZONTAL`), 9:45 as "viertel vor zehn". Default hostname `wordclock`, name "WordClock" throughout.
 - Screenshots in the README and the manual show the current web interface. `tools/capture_web_screenshots.mjs` renders them from the grunt build with a mocked clock.
 - ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
+- Documentation reworked: installation only via the flash page, WiFi setup via `WordClock-Setup`, new pages under `docs/` (installation, setup, web interface, hardware, smart home, troubleshooting) and an updated manual. Instructions for building it yourself were removed.
 
 ## V5.0.0
 
