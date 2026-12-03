@@ -29,3 +29,19 @@ python3 tools/clock_type_gui.py
 ```
 
 Then open `http://127.0.0.1:8765/`.
+
+## Web interface screenshots
+
+`capture_web_screenshots.mjs` renders the README images
+(`pics/wordclock-webpage-{light,dark}.png`) and the manual images
+(`docs/Logos/WebFrontend*.png`) from the built web page. A mocked WebSocket
+answers like a clock with the default configuration, and the time is frozen at
+20:25, so the images only change when the UI does.
+
+```sh
+rm -rf /tmp/wp && PIO_WEBPAGE_TEMP=/tmp/wp PIO_WEBPAGE_TARGET=/tmp/wp.inc \
+  PIO_ENV_NAME=ESP8266 npx grunt build
+node tools/capture_web_screenshots.mjs /tmp/wp
+```
+
+Needs Playwright with Chromium (`npm i -g playwright && npx playwright install chromium`).

@@ -1,34 +1,32 @@
-![GitHub release (with filter)](https://img.shields.io/github/v/release/ESPWortuhr/Multilayout-ESP-Wordclock)
-![GitHub all releases](https://img.shields.io/github/downloads/ESPWortuhr/Multilayout-ESP-Wordclock/total)
-![Platform](https://img.shields.io/badge/platform-ESP8266%20%7C%20ESP32%20%7C%20ESP32--C3-blue)
-![GitHub stars](https://img.shields.io/github/stars/ESPWortuhr/Multilayout-ESP-Wordclock)
-![GitHub contributors](https://img.shields.io/github/contributors/ESPWortuhr/Multilayout-ESP-Wordclock)
-![License](https://img.shields.io/github/license/ESPWortuhr/Multilayout-ESP-Wordclock)
-
-[![PlatformIO CI](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/actions/workflows/platformio.yml/badge.svg)](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/actions/workflows/platformio.yml)
-[![Nightly Firmware](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/actions/workflows/nightly.yml/badge.svg)](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/actions/workflows/nightly.yml)
-[![clang-format](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/actions/workflows/clang-format.yml/badge.svg)](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/actions/workflows/clang-format.yml)
-
 [🇬🇧 English](README.en.md) | 🇩🇪 Deutsch
 
-# ESP WordClock
+# WordClock
+
+<a href="https://wiki.noahprojects.de"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pics/noahprojects-logo-dark.png">
+  <img src="pics/noahprojects-logo-light.png" alt="noahprojects" height="40">
+</picture></a>
+
+**WordClock by noahprojects**
 
 <img src="pics/wordclock-webpage-light.png" alt="Weboberfläche im hellen Modus, links am Desktop, rechts am Smartphone"/>
 <img src="pics/wordclock-webpage-dark.png" alt="Weboberfläche im dunklen Modus, links am Desktop, rechts am Smartphone"/>
 
-Firmware für eine mehrsprachige WordClock mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Streifen (WS2812 oder SK6812).
+Firmware für eine WordClock mit Wemos D1 Mini und WS2812B-LED-Streifen. Voreingestellt ist eine 11 × 11-Front ohne separate Minuten-LEDs (121 LEDs, LED 0 unten links, Reihen im Mäander), Datenpin GPIO2 (D4).
 
 ## Funktionen
 
-- **15 Sprachen und Dialekte** mit über 30 Frontlayouts
-- **Weboberfläche** schlicht und übersichtlich, mit Live-Vorschau der Front, hellem und dunklem Modus (folgt dem System, umschaltbar) und Tab-Leiste, in sieben Sprachen
+- **Weboberfläche** schlicht und übersichtlich, mit Live-Vorschau der Front, hellem und dunklem Modus (folgt dem System, per Sonne/Mond umschaltbar), in sieben Sprachen
+- **Eigener Access Point** `Wordclock` neben dem Heim-WLAN: immer an, 10 Minuten nach dem Start, nur ohne Heim-WLAN oder aus. Wer sich verbindet, landet direkt in der Weboberfläche
 - **Farben:** Farbrad mit Helligkeit, Farbtemperatur und Favoriten. Farbmodi einfarbig, „Polychrom“ (Verlauf von Haupt- zu Zweitfarbe) und „Zufällig pro Wort“. RGB- und RGBW-LEDs
 - **Modi:** WordClock, Digitaluhr, Laufschrift, Symbole, Farbe, Regenbogen, Feuer, Sekundenanzeige und Sekundenrahmen
 - **Übergänge** zwischen den Minuten, z. B. Rollen, Überblenden, Laser, Matrix-Regen oder Feuerwerk
 - **Helligkeit** nach Uhrzeit, in acht Zeitfenstern
+- **WLAN-Setup:** Beim ersten Start öffnet die Uhr das WLAN `WordClock-Setup` mit einer Einrichtungsseite im Design der Weboberfläche
 - **Offline einstellen:** Über das Einrichtungsportal lassen sich Uhrzeit (vom Smartphone), Farbe, Frontlayout und Bauart ganz ohne Heimnetz einstellen, eine RTC hält die Zeit bei Stromausfall
+- **15 Sprachen und Dialekte** mit über 30 Frontlayouts
 - **Home Assistant** über MQTT mit Auto-Discovery
-- **Updates** über die Weboberfläche ohne Kabel
+- **Updates** über die Flash-Seite oder die Weboberfläche
 
 <p align="center">
 <img src="pics/ModeWordclock.png" alt="Wordclock" width="300"/> <img src="pics/ModeDigitalClock.gif" alt="DigitalClock" width="300"/>
@@ -38,30 +36,46 @@ Firmware für eine mehrsprachige WordClock mit ESP8266, ESP32 oder ESP32-C3 und 
 <img src="pics/SecondsInFrame.gif" alt="FrameSeconds" width="300"/>
 </p>
 
-## Schnellstart
+## Installation
 
-1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen.
-2. Mit dem WLAN `WordClock-Setup` verbinden und im Portal das Heim-WLAN eintragen, oder dort ohne WLAN die Uhrzeit, Farbe und Front einstellen.
-3. Die Weboberfläche unter http://wordclock.local oder der angezeigten IP-Adresse öffnen.
+Die Firmware wird über die **[Flash-Seite](https://noahprojectsde.github.io/wordclock-flasher/)** direkt aus dem Browser aufgespielt, ohne Software zu installieren:
+
+1. Wemos D1 Mini per USB-Datenkabel anschließen.
+2. [Flash-Seite](https://noahprojectsde.github.io/wordclock-flasher/) in Chrome oder Edge öffnen und **Neu installieren** wählen.
+3. Für spätere Updates dort **Update** wählen, die Einstellungen bleiben erhalten.
+
+Details: [Installation](docs/Installation.md)
+
+## WLAN-Setup
+
+<img src="pics/wordclock-setup-portal-light.png" alt="WLAN-Setup am Smartphone: Startseite, WLAN-Auswahl und Uhr ohne WLAN einstellen"/>
+
+1. Mit dem WLAN `WordClock-Setup` verbinden, die Einrichtungsseite öffnet sich automatisch.
+2. **WLAN einrichten** wählen und das Heim-WLAN eintragen. Alternativ mit **Uhr ohne WLAN einstellen** Uhrzeit, Farbe und Front direkt setzen.
+3. Danach ist die Weboberfläche unter http://wordclock.local oder der angezeigten IP-Adresse erreichbar.
+4. Zusätzlich hat die Uhr ihr eigenes WLAN `Wordclock` (Passwort `word1234clock!`, unter *Einstellungen → Eigener Access Point* änderbar), dann unter http://4.3.2.1.
+
+Details: [Einrichtung](docs/Einrichtung.md)
 
 ## Dokumentation
 
-Alles Weitere steht im **[Wiki](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki)**:
+| Seite | Inhalt |
+|---|---|
+| [Installation](docs/Installation.md) | Firmware aufspielen und aktualisieren |
+| [Einrichtung](docs/Einrichtung.md) | WLAN-Setup, eigenes WLAN der Uhr, Zurücksetzen |
+| [Weboberfläche](docs/Weboberflaeche.md) | Alle Tabs und Einstellungen |
+| [Hardware](docs/Hardware.md) | Bauteile, Verdrahtung, Pins |
+| [Smart Home](docs/SmartHome.md) | Home Assistant über MQTT |
+| [Fehlersuche](docs/Fehlersuche.md) | Häufige Probleme und Lösungen |
+| [Anleitung (PDF)](docs/Anleitung.pdf) | Alles zusammen zum Ausdrucken |
+| [Changelog](CHANGELOG.md) | Änderungen je Version |
 
-| | |
-| :--- | :--- |
-| [Installation](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Installation) | Selbst bauen, fertige Firmware flashen, Updates, Nightly-Builds |
-| [Einrichtung](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Einrichtung) | Erster Start, Offline-Einrichtung über das Portal, Zurücksetzen |
-| [Hardware](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Hardware) | Teile, Aufbau, Verkabelung, Pins, Taster, RTC, Sensoren |
-| [Weboberfläche](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Weboberflaeche) | Alle Funktionen und Einstellungen |
-| [Frontlayouts](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Frontlayouts) | Sprachen, Layouts, Bauarten |
-| [Konfiguration](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Konfiguration) | Einstellungen in `include/Config.h` |
-| [MQTT und Home Assistant](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/MQTT-und-Home-Assistant) | Topics, Befehle, Entitäten |
-| [Fehlersuche](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Fehlersuche) | Häufige Probleme |
-| [Entwicklung](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/wiki/Entwicklung) | Mitwirken, neue Frontlayouts |
+## Credits und Lizenz
 
-Änderungen je Version stehen im [Changelog](CHANGELOG.md).
-
-## Lizenz
+Dieses Projekt basiert auf [Multilayout-ESP-Wordclock](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock) von ESPWortuhr und allen Mitwirkenden. Die Weboberfläche, das WLAN-Setup, der Access Point und die Voreinstellungen wurden für diese Version überarbeitet.
 
 BSD-3: Die Software darf frei verwendet, verändert und weitergegeben werden, solange der Copyright-Hinweis erhalten bleibt. Details in [LICENSE](LICENSE).
+
+---
+
+WordClock by noahprojects · [wiki.noahprojects.de](https://wiki.noahprojects.de)

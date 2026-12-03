@@ -9,6 +9,7 @@
 - Setup portal (`WordClock-Setup`) in the look of the web interface, light and dark, with German texts. The WiFiManager strings come from `include/wifimanager/wm_strings_wordclock.h` (`WM_STRINGS_FILE`).
 - Screenshots in the README and the manual show the current web interface. `tools/capture_web_screenshots.mjs` renders them from the grunt build with a mocked clock.
 - ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
+- Documentation reworked: installation only via the flash page, WiFi setup via `WordClock-Setup`, new pages under `docs/` (installation, setup, web interface, hardware, smart home, troubleshooting) and an updated manual. Instructions for building it yourself were removed.
 - Web interface: noahprojects logo at the top left next to the WordClock name (only the mark on small screens), links point to wiki.noahprojects.de.
 
 ## V5.0.0
