@@ -20,12 +20,6 @@ let langVar = [0, 0, 0, 0, 0];
 let layVar = [0, 0, 0, 0, 0, 0];
 let itIsVar = 0;
 let hasSpecialWordHappyBirthday = 0;
-let autoBrightDisplay = 0;
-let autoBrightEnabled = 0;
-let autoBrightInterval = null;
-let autoBrightMin = 10;
-let autoBrightMax = 80;
-let autoBrightPeak = 750;
 let transitionType = 0;
 let transitionDuration = 1;
 let colorize = 1;
@@ -66,7 +60,6 @@ const CMD = {
 	SET_WIFI_AND_RESTART: 99,
 	RESET: 100,
 	SET_BOOT: 101,
-	SET_AUTO_BRIGHT: 102,
 	SET_LAYOUT_VARIANT: 103,
 	SET_MQTT_HA_DISCOVERY: 104,
 	SET_SYMBOL: 105,
@@ -82,11 +75,9 @@ const CMD = {
 	// Requests
 	REQ_CONFIG_VALUES: 200,
 	REQ_COLOR_VALUES: 201,
-	REQ_AUTO_BRIGHT: 203,
 	REQ_TRANSITION: 204,
 	REQ_MQTT_VALUES: 205,
-	REQ_BIRTHDAYS: 206,
-	REQ_I2C_SCAN: 207
+	REQ_BIRTHDAYS: 206
 };
 
 /**
@@ -161,11 +152,6 @@ function initConfigValues() {
 	layVar = [0, 0, 0, 0, 0, 0];
 	itIsVar = 0;
 	hasSpecialWordHappyBirthday = 0;
-	autoBrightDisplay = 0;
-	autoBrightEnabled = 0;
-	autoBrightMin = 10;
-	autoBrightMax = 80;
-	autoBrightPeak = 750;
 	transitionType = 0;
 	transitionDuration = 1;
 	colorize = 1;
@@ -272,11 +258,7 @@ function initWebsocket() {
 		setConnectionState(true);
 
 		const statusEl = document.getElementById("status");
-		if (statusEl) {
-			statusEl.classList.add("online");
-			statusEl.classList.remove("offline");
-			statusEl.value = translate("status.online");
-		}
+		if (statusEl) statusEl.textContent = translate("status.online");
 
 		document.querySelectorAll(".status-button").forEach(btn => {
 			setI18nText(btn, "settings.status.disconnect");
@@ -291,7 +273,6 @@ function initWebsocket() {
 		sendCmd(CMD.REQ_COLOR_VALUES);
 		sendCmd(CMD.REQ_TRANSITION);
 		sendCmd(CMD.REQ_CONFIG_VALUES);
-		sendCmd(CMD.REQ_AUTO_BRIGHT);
 	};
 
 	websocket.onclose = function(event) {
@@ -299,11 +280,7 @@ function initWebsocket() {
 		setConnectionState(false);
 
 		const statusEl = document.getElementById("status");
-		if (statusEl) {
-			statusEl.classList.remove("online");
-			statusEl.classList.add("offline");
-			statusEl.value = translate("status.offline");
-		}
+		if (statusEl) statusEl.textContent = translate("status.offline");
 
 		document.querySelectorAll(".status-button").forEach(btn => {
 			setI18nText(btn, "settings.status.connect");
@@ -311,9 +288,7 @@ function initWebsocket() {
 		});
 
 		const connLostEl = document.getElementById("section-connection-lost");
-		if (connLostEl) connLostEl.style.display = "block";
-
-		autoBrightStop();
+		if (connLostEl) connLostEl.style.display = "flex";
 
 		debugMessage(`The connection with the websocket was closed (code ${event.code}).`, event);
 	};
@@ -342,9 +317,6 @@ function initWebsocket() {
 			case "scrolltext":
 				document.getElementById("scrollingtext").value = data.scrolling_text;
 				break;
-			case "autobright":
-				applyAutoBrightEnabled(data.value);
-				break;
 			case "birthdays":
 				hasSpecialWordHappyBirthday = data.hasSpecialWordHappyBirthday;
 				for (let i = 0; i < 5; i++) {
@@ -354,7 +326,7 @@ function initWebsocket() {
 				break;
 
 			case "config": {
-				document.getElementById("ssid").value = data.ssid;
+				document.getElementById("ssid").textContent = data.ssid;
 				document.getElementById("timeserver").value = data.timeserver;
 				document.getElementById("timezone").value = data.timezone || DEFAULT_TIMEZONE;
 				document.getElementById("hostname").value = data.hostname;
@@ -403,8 +375,6 @@ function initWebsocket() {
 				document.getElementById("power-button-pin").value = data.powerButtonPin;
 				document.getElementById("mode-button-pin").value = data.modeButtonPin;
 				document.getElementById("speed-button-pin").value = data.speedButtonPin;
-				document.getElementById("i2c-sda-pin").value = data.i2cSdaPin;
-				document.getElementById("i2c-scl-pin").value = data.i2cSclPin;
 
 				document.getElementById("boot-show-led-blink").checked = data.bootLedBlink;
 				document.getElementById("boot-show-led-sweep").checked = data.bootLedSweep;
@@ -427,26 +397,11 @@ function initWebsocket() {
 				enableSpecific("specific-colortype-4", data.colortype === 5);
 				enableSpecific("specific-minute-direction", supportsMinuteDirection(data.supportedMinuteVariants));
 
-				applyAutoBrightEnabled(data.autoBrightEnabled);
-				document.getElementById("auto-bright-min").value = autoBrightMin;
-				document.getElementById("auto-bright-max").value = autoBrightMax;
-				document.getElementById("auto-bright-peak").value = autoBrightPeak;
-				updateAutoBrightValues();
-				break;
-			}
-			case "i2c-scan": {
-				const result = document.getElementById("i2c-scan-result");
-				if (!result) break;
-
-				if (data.status === "disabled") {
-					result.value = i18next.t("settings.hardware-pins.i2c-disabled");
-				} else if (data.status === "invalid") {
-					result.value = i18next.t("settings.hardware-pins.i2c-invalid");
-				} else if (data.addresses.length === 0) {
-					result.value = i18next.t("settings.hardware-pins.i2c-none");
-				} else {
-					result.value = `${i18next.t("settings.hardware-pins.i2c-found")} ${data.addresses.join(", ")}`;
-				}
+				preview.clockType = data.clockTypeDef;
+				preview.minuteVariant = Number(data.minuteVariant);
+				preview.itIsVariant = Number(data.itIsVariant);
+				preview.langVar = [0, 1, 2, 3].map(i => Number(data[`langVar${i}`]));
+				renderPreview();
 				break;
 			}
 			case "set": {
@@ -483,28 +438,6 @@ function initWebsocket() {
 				transitionDemo = data.transitionDemo;
 				colorize = data.colorize;
 				setElementsForFunctionsMenu();
-				break;
-
-			case "autoBright":
-				document.getElementById("auto-bright-enabled").value = data.autoBrightEnabled;
-				document.getElementById("auto-bright-sensor").value = data.autoBrightSensor;
-				document.getElementById("auto-bright-source").value = data.autoBrightSource || "";
-				document.getElementById("auto-bright-gain").value = data.autoBrightGain;
-				if (data.autoBrightMin !== undefined && data.autoBrightMax !== undefined && data.autoBrightPeak !== undefined) {
-					autoBrightMin = data.autoBrightMin;
-					autoBrightMax = data.autoBrightMax;
-					autoBrightPeak = data.autoBrightPeak;
-					document.getElementById("auto-bright-min").value = autoBrightMin;
-					document.getElementById("auto-bright-max").value = autoBrightMax;
-					document.getElementById("auto-bright-peak").value = autoBrightPeak;
-					updateAutoBrightValues();
-				}
-
-				if (data.autoBrightEnabled === 1) {
-					autoBrightUpdater();
-				} else {
-					autoBrightStop();
-				}
 				break;
 		}
 	};
@@ -573,14 +506,16 @@ function clearSwatchSelection() {
 }
 
 /**
- * The page accent follows the foreground color. The stylesheet picks a lightness that stays readable in each theme.
+ * The lit letters of the preview show the foreground color, the unlit ones a hint of the background color.
  */
 function updateAccent() {
-	const hue = hsb[0][0];
-	const saturation = Math.min(hsb[0][1], 90);
 	const rootStyle = document.documentElement.style;
-	rootStyle.setProperty("--accent-h", hue);
-	rootStyle.setProperty("--accent-s", `${saturation}%`);
+	rootStyle.setProperty("--acc", hsvToHex(hsb[0][0], hsb[0][1], Math.max(hsb[0][2], 55)));
+	const background = hsb[1];
+	const off = background[2] > 0
+		? hsvToHex(background[0], background[1], Math.max(18, Math.min(background[2], 45)))
+		: "";
+	rootStyle.setProperty("--off", off);
 }
 
 function setColors() {
@@ -676,11 +611,11 @@ function getSelectedModeControlState() {
 }
 
 function setModeSpecificControls(selected) {
-	document.querySelectorAll(".brightness").forEach(el => { el.style.display = selected.bri ? "grid" : "none"; });
-	document.querySelectorAll(".speed").forEach(el => { el.style.display = selected.speed ? "grid" : "none"; });
-	document.querySelectorAll(".fire").forEach(el => { el.style.display = selected.fire ? "grid" : "none"; });
+	document.querySelectorAll(".brightness").forEach(el => { el.style.display = selected.bri ? "" : "none"; });
+	document.querySelectorAll(".speed").forEach(el => { el.style.display = selected.speed ? "" : "none"; });
+	document.querySelectorAll(".fire").forEach(el => { el.style.display = selected.fire ? "" : "none"; });
 	document.querySelectorAll(".functions-settings").forEach(el => { el.style.display = (selected.bri || selected.speed || selected.fire) ? "block" : "none"; });
-	document.querySelectorAll(".text").forEach(el => { el.style.display = selected.txt ? "grid" : "none"; });
+	document.querySelectorAll(".text").forEach(el => { el.style.display = selected.txt ? "" : "none"; });
 	document.querySelectorAll(".symbol").forEach(el => { el.style.display = selected.symbol ? "block" : "none"; });
 }
 
@@ -719,47 +654,6 @@ function updateManualTimeInput() {
 	const minutes = currentDate.getMinutes().toString().padStart(2, "0");
 	const timeEl = document.getElementById("time");
 	if (timeEl) timeEl.value = `${hours}:${minutes}`;
-}
-
-function updateAutoBrightValues() {
-	["min", "max", "peak"].forEach(name => {
-		document.getElementById(`auto-bright-${name}-value`).textContent = document.getElementById(`auto-bright-${name}`).value;
-	});
-}
-
-function applyAutoBrightEnabled(enabled) {
-	autoBrightEnabled = Number(enabled);
-	const autoBrightSelect = document.getElementById("auto-bright-enabled");
-	if (autoBrightSelect) autoBrightSelect.value = autoBrightEnabled;
-	enableSpecific("specific-layout-brightness-man", autoBrightEnabled !== 1);
-	enableSpecific("specific-layout-brightness-auto", autoBrightEnabled === 1);
-	if (autoBrightEnabled === 1) {
-		autoBrightUpdater();
-	} else {
-		autoBrightStop();
-	}
-}
-
-function autoBrightUpdater() {
-	if (autoBrightInterval !== null || (autoBrightEnabled !== 1 && autoBrightEnabled !== "1")) {
-		return;
-	}
-	autoBrightInterval = setInterval(function() {
-		const autoBrightEl = document.getElementById("auto-bright-enabled");
-		if (autoBrightEl && autoBrightEl.value === "1") {
-			sendCmd(CMD.REQ_AUTO_BRIGHT);
-		}
-	}, 1000);
-	debugMessage(`Start timer autoBrightInterval with ID ${autoBrightInterval}`);
-}
-
-function autoBrightStop() {
-	if (autoBrightInterval === null) {
-		return;
-	}
-	debugMessage(`Stop timer autoBrightInterval with ID ${autoBrightInterval}`);
-	clearInterval(autoBrightInterval);
-	autoBrightInterval = null;
 }
 
 function nstr5(number) {
@@ -826,8 +720,9 @@ function updateAccessPointView(data) {
 	if (data.apMode === undefined) {
 		return;
 	}
-	document.getElementById("ap-mode").value = data.apMode;
-	document.getElementById("ap-ssid").value = data.apSsid;
+	const modeInput = document.getElementById(`ap-mode-${data.apMode}`);
+	if (modeInput) modeInput.checked = true;
+	document.getElementById("ap-ssid").textContent = data.apSsid;
 	const status = document.getElementById("ap-status");
 	if (data.apActive) {
 		status.textContent = translate("settings.access-point.status-active",
@@ -837,18 +732,62 @@ function updateAccessPointView(data) {
 	}
 }
 
-function sendAccessPointSettings() {
-	const mode = document.getElementById("ap-mode").value;
-	const passwordInput = document.getElementById("ap-password");
-	const password = passwordInput.value;
-	if (password.length > 0 && (password.length < 8 || utf8ByteLength(password) > DATA_TEXT_MAX_BYTES)) {
-		document.getElementById("ap-status").textContent = translate("settings.access-point.password-invalid");
-		return;
-	}
+function getAccessPointMode() {
+	const checked = document.querySelector("input[name='ap-mode']:checked");
+	return checked ? checked.value : "1";
+}
+
+/**
+ * Sends the access point mode. A password is only sent from the dialog, an empty one keeps the stored password.
+ */
+function sendAccessPointSettings(password = "") {
 	const hasPassword = password.length > 0 ? 1 : 0;
-	sendCmd(CMD.SET_ACCESS_POINT, nstr(mode) + nstr(hasPassword) + getPaddedTextField(password));
-	passwordInput.value = "";
+	sendCmd(CMD.SET_ACCESS_POINT, nstr(getAccessPointMode()) + nstr(hasPassword) + getPaddedTextField(password));
 	debugMessage(`Access point${debugMessageReconfigured}`);
+}
+
+function initAccessPointDialog() {
+	const dialog = document.getElementById("ap-password-dialog");
+	const form = document.getElementById("ap-password-form");
+	const password = document.getElementById("ap-password");
+	const repeat = document.getElementById("ap-password-repeat");
+	const error = document.getElementById("ap-password-error");
+
+	function showError(key) {
+		error.textContent = translate(key);
+		error.hidden = false;
+	}
+
+	document.getElementById("ap-password-button").addEventListener("click", function() {
+		form.reset();
+		error.hidden = true;
+		if (typeof dialog.showModal === "function") {
+			dialog.showModal();
+		} else {
+			dialog.setAttribute("open", "");
+		}
+	});
+	document.getElementById("ap-password-cancel").addEventListener("click", () => dialog.close());
+
+	form.addEventListener("submit", function(event) {
+		event.preventDefault();
+		const value = password.value;
+		if (value.length < 8 || utf8ByteLength(value) > DATA_TEXT_MAX_BYTES) {
+			showError("settings.access-point.password-invalid");
+			return;
+		}
+		if (value !== repeat.value) {
+			showError("settings.access-point.password-mismatch");
+			return;
+		}
+		sendAccessPointSettings(value);
+		form.reset();
+		dialog.close();
+	});
+
+	document.querySelectorAll("input[name='ap-mode']").forEach(input => {
+		input.addEventListener("change", () => sendAccessPointSettings());
+	});
 }
 
 function sendCmd(command, addData = "") {
@@ -881,7 +820,7 @@ function sendColorData(command, addData = "") {
 
 function showRebootRecommendedBanner() {
 	const rebootRecommendedEl = document.getElementById("section-reboot-recommended");
-	if (rebootRecommendedEl) rebootRecommendedEl.style.display = "block";
+	if (rebootRecommendedEl) rebootRecommendedEl.style.display = "flex";
 }
 
 function hideRebootRecommendedBanner() {
@@ -889,47 +828,198 @@ function hideRebootRecommendedBanner() {
 	if (rebootRecommendedEl) rebootRecommendedEl.style.display = "none";
 }
 
-const MASONRY_ROW_HEIGHT = 2;
+/*
+ * Live preview of the front (layout Ger11x11V3).
+ * It is computed in the browser from the local time and the language settings of the clock.
+ */
+const PREVIEW_CLOCK_TYPE = 22;
+const PREVIEW_ROWS = [
+	"ESKISTLFÜNF",
+	"ZEHNZWANZIG",
+	"DREIVIERTEL",
+	"TGNACHVORJM",
+	"HALBXZWÖLFP",
+	"ZWEINSIEBEN",
+	"KDREIRHFÜNF",
+	"ELFNEUNVIER",
+	"WACHTZEHNRS",
+	"BSECHSFMUHR",
+	"EV*X*N*S*PI"
+];
+// [row, first column, last column], columns counted from the left
+const PREVIEW_WORDS = {
+	es: [0, 0, 1],
+	ist: [0, 3, 5],
+	fuenf: [0, 7, 10],
+	zehn: [1, 0, 3],
+	zwanzig: [1, 4, 10],
+	dreiviertel: [2, 0, 10],
+	viertel: [2, 4, 10],
+	nach: [3, 2, 5],
+	vor: [3, 6, 8],
+	halb: [4, 0, 3],
+	uhr: [9, 8, 10]
+};
+const PREVIEW_HOURS = [
+	[4, 5, 9], [5, 2, 5], [5, 0, 3], [6, 1, 4], [7, 7, 10], [6, 7, 10],
+	[9, 1, 5], [5, 5, 10], [8, 1, 4], [7, 3, 6], [8, 5, 8], [7, 0, 2]
+];
+const PREVIEW_HOUR_NAMES = ["ZWÖLF", "EINS", "ZWEI", "DREI", "VIER", "FÜNF", "SECHS", "SIEBEN", "ACHT", "NEUN", "ZEHN", "ELF"];
+const PREVIEW_MINUTE_STARS = [2, 4, 6, 8];
 
-function layoutMasonry(section) {
-	const boxes = Array.from(section.children);
-	const columns = getComputedStyle(section).gridTemplateColumns.split(" ").length;
-	const masonry = !section.hidden && columns > 1;
-	section.classList.toggle("masonry", masonry);
-	if (!masonry) {
-		boxes.forEach(box => { box.style.gridRowEnd = ""; });
-		return;
+const preview = {
+	clockType: PREVIEW_CLOCK_TYPE,
+	minuteVariant: 0,
+	itIsVariant: 0,
+	langVar: [0, 1, 1, 0]
+};
+
+function buildPreview() {
+	const grid = document.getElementById("preview-grid");
+	if (!grid) return;
+	PREVIEW_ROWS.forEach(row => {
+		for (const letter of row) {
+			const cell = document.createElement("span");
+			if (letter === "*") {
+				cell.className = "star";
+			} else {
+				cell.textContent = letter;
+			}
+			grid.appendChild(cell);
+		}
+	});
+}
+
+/**
+ * Returns the words for the given time, like the firmware does for German layouts.
+ */
+function previewWords(hours, minutes) {
+	const step = Math.floor(minutes / 5);
+	const [quarterHour, twentyPast, twentyTo, dreiviertel] = preview.langVar.map(Boolean);
+	let words;
+	let hourOffset = 1;
+
+	switch (step) {
+		case 0: words = ["uhr"]; hourOffset = 0; break;
+		case 1: words = ["fuenf", "nach"]; hourOffset = 0; break;
+		case 2: words = ["zehn", "nach"]; hourOffset = 0; break;
+		case 3: words = quarterHour ? ["viertel"] : ["viertel", "nach"]; hourOffset = quarterHour ? 1 : 0; break;
+		case 4: words = twentyPast ? ["zwanzig", "nach"] : ["zehn", "vor", "halb"]; hourOffset = twentyPast ? 0 : 1; break;
+		case 5: words = ["fuenf", "vor", "halb"]; break;
+		case 6: words = ["halb"]; break;
+		case 7: words = ["fuenf", "nach", "halb"]; break;
+		case 8: words = twentyTo ? ["zwanzig", "vor"] : ["zehn", "nach", "halb"]; break;
+		case 9: words = dreiviertel ? ["dreiviertel"] : ["viertel", "vor"]; break;
+		case 10: words = ["zehn", "vor"]; break;
+		default: words = ["fuenf", "vor"]; break;
 	}
-	const gap = parseFloat(getComputedStyle(section).columnGap) || 0;
-	boxes.forEach(box => {
-		const height = box.getBoundingClientRect().height;
-		box.style.gridRowEnd = height ? `span ${Math.ceil((height + gap) / MASONRY_ROW_HEIGHT)}` : "";
+
+	// 0 permanent, 1 quarterly, 2 half-hourly, 3 hourly, 4 off
+	const itIsSteps = [null, [0, 3, 6, 9], [0, 6], [0], []][preview.itIsVariant];
+	const showItIs = itIsSteps === null || itIsSteps === undefined || itIsSteps.includes(step);
+	if (showItIs) words = ["es", "ist"].concat(words);
+
+	const hour = (hours + hourOffset) % 12;
+	const cells = words.map(word => PREVIEW_WORDS[word]);
+	// "Es ist ein Uhr" drops the S of EINS.
+	cells.push(hour === 1 && step === 0 ? [5, 2, 4] : PREVIEW_HOURS[hour]);
+
+	let hourName = PREVIEW_HOUR_NAMES[hour];
+	if (hour === 1 && step === 0) hourName = "EIN";
+	const text = words.filter(word => word !== "uhr").map(word => word === "fuenf" ? "FÜNF" : word.toUpperCase())
+		.concat([hourName], step === 0 ? ["UHR"] : []).join(" ");
+	return { cells, text };
+}
+
+function renderPreview() {
+	const wrap = document.querySelector(".wrap");
+	const supported = Number(preview.clockType) === PREVIEW_CLOCK_TYPE;
+	if (wrap) wrap.classList.toggle("no-preview", !supported);
+	const grid = document.getElementById("preview-grid");
+	if (!supported || !grid) return;
+
+	const now = new Date();
+	const minutes = now.getMinutes();
+	const { cells, text } = previewWords(now.getHours() % 12, minutes);
+	const lit = new Set();
+	cells.forEach(([row, from, to]) => {
+		for (let col = from; col <= to; col++) lit.add(row * 11 + col);
+	});
+
+	const dots = minutes % 5;
+	const inWords = preview.minuteVariant === 3;
+	PREVIEW_MINUTE_STARS.forEach((col, i) => {
+		if (inWords && i < dots) lit.add(10 * 11 + col);
+	});
+
+	Array.from(grid.children).forEach((cell, index) => cell.classList.toggle("on", lit.has(index)));
+
+	const dotRow = document.getElementById("preview-dots");
+	dotRow.hidden = preview.minuteVariant !== 1 && preview.minuteVariant !== 2;
+	Array.from(dotRow.children).forEach((dot, i) => dot.classList.toggle("on", i < dots));
+
+	const caption = document.getElementById("preview-caption");
+	caption.textContent = `${now.getHours()}:${String(minutes).padStart(2, "0")} · ${text}`;
+}
+
+function initPreview() {
+	buildPreview();
+	renderPreview();
+	// Re-render at the start of every minute.
+	setTimeout(function tick() {
+		renderPreview();
+		setTimeout(tick, 60000 - Date.now() % 60000 + 50);
+	}, 60000 - Date.now() % 60000 + 50);
+}
+
+/*
+ * Light/dark theme: follows the system until the visitor picks one with the sun/moon button.
+ */
+function isDarkTheme() {
+	const theme = document.documentElement.dataset.theme;
+	if (theme) return theme === "dark";
+	return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function initTheme() {
+	const toggle = document.getElementById("theme-toggle");
+	if (!toggle) return;
+	toggle.addEventListener("click", function() {
+		const next = isDarkTheme() ? "light" : "dark";
+		document.documentElement.dataset.theme = next;
+		try {
+			localStorage.setItem("theme", next);
+		} catch (error) {
+			debugMessage("Theme could not be stored.", error);
+		}
 	});
 }
 
-function initMasonry() {
-	const pending = new Set();
-	const observer = new ResizeObserver(entries => {
-		entries.forEach(entry => {
-			const section = entry.target.closest(".section");
-			if (section) pending.add(section);
+/**
+ * Fills the time-of-day brightness selects. Brightness follows these time slots; there is no light sensor.
+ */
+function buildBrightnessOptions() {
+	const levels = [["100", "p100"], ["80", "p80"], ["60", "p60"], ["40", "p40"], ["20", "p20"], ["0", "off"]];
+	document.querySelectorAll(".bri-select").forEach(select => {
+		levels.forEach(([value, key]) => {
+			const option = document.createElement("option");
+			option.value = value;
+			option.dataset.i18next = `settings.brightness.${key}`;
+			select.appendChild(option);
 		});
-		requestAnimationFrame(() => {
-			pending.forEach(layoutMasonry);
-			pending.clear();
-		});
-	});
-	document.querySelectorAll(".section").forEach(section => {
-		observer.observe(section);
-		Array.from(section.children).forEach(box => observer.observe(box));
 	});
 }
+
+// The script is loaded at the end of <body>: fill the selects before i18next translates the page.
+buildBrightnessOptions();
 
 // Replaced $.ready with DOMContentLoaded
 document.addEventListener("DOMContentLoaded", function() {
 
-	initMasonry();
 	initConfigValues();
+	initTheme();
+	initAccessPointDialog();
+	initPreview();
 	setSliders();
 	setElementsForFunctionsMenu();
 	limitTextFieldInputs();
@@ -1015,7 +1105,7 @@ document.addEventListener("DOMContentLoaded", function() {
 		btn.addEventListener("click", function() {
 			let value = this.value;
 			const statusEl = document.getElementById("status");
-			if (statusEl) statusEl.value = translate("settings.status.connecting");
+			if (statusEl) statusEl.textContent = translate("settings.status.connecting");
 
 			if (value === "1") {
 				value = 0;
@@ -1029,37 +1119,20 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 
-	const menu = document.getElementById("menu");
 	const menuLinks = document.querySelectorAll(".nav-link[data-navigation]");
-	const navMore = document.getElementById("nav-more");
-
-	function setMoreOpen(open) {
-		menu.classList.toggle("more-open", open);
-		navMore.setAttribute("aria-expanded", open);
-	}
-
-	navMore.addEventListener("click", () => setMoreOpen(!menu.classList.contains("more-open")));
-	document.addEventListener("click", function(event) {
-		if (!menu.contains(event.target)) setMoreOpen(false);
-	});
-	menu.addEventListener("keydown", function(event) {
-		if (event.key === "Escape") setMoreOpen(false);
-	});
 
 	function setActiveNavigation(navigation) {
-		let activeInMore = false;
+		document.body.dataset.page = navigation;
 		menuLinks.forEach(elem => {
 			const isActive = elem.dataset.navigation === navigation;
 			elem.classList.toggle("active", isActive);
-			elem.toggleAttribute("aria-current", isActive);
 			if (isActive) {
 				elem.setAttribute("aria-current", "page");
-				activeInMore = elem.parentElement.id === "menu-more";
-				setI18nText(document.getElementById("page-title"), elem.dataset.title || elem.querySelector("span").dataset.i18next);
+				elem.scrollIntoView({ block: "nearest", inline: "nearest" });
+			} else {
+				elem.removeAttribute("aria-current");
 			}
 		});
-		navMore.classList.toggle("active", activeInMore);
-		document.getElementById("page-sub").hidden = navigation !== "main";
 	}
 
 	/**
@@ -1071,7 +1144,6 @@ document.addEventListener("DOMContentLoaded", function() {
 			let navigation = this.dataset.navigation;
 
 			setActiveNavigation(navigation);
-			setMoreOpen(false);
 
 			if (navigation === "functions") {
 				sendCmd(CMD.REQ_BIRTHDAYS);
@@ -1085,11 +1157,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			}
 			if (navigation === "main" || navigation === "settings" || navigation === "frontoptions") {
 				sendCmd(CMD.REQ_CONFIG_VALUES);
-				sendCmd(CMD.REQ_AUTO_BRIGHT);
 				updateManualTimeInput();
-				autoBrightUpdater();
-			} else {
-				autoBrightStop();
 			}
 
 			// show/hide sections
@@ -1203,31 +1271,6 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	}
 
-	["auto-bright-min", "auto-bright-max", "auto-bright-peak"].forEach(id => {
-		document.getElementById(id).addEventListener("input", updateAutoBrightValues);
-	});
-
-	document.querySelectorAll("[id*='auto-bright']").forEach(el => {
-		el.addEventListener("change", function(event) {
-			autoBrightEnabled = document.getElementById("auto-bright-enabled").value;
-			autoBrightMin = document.getElementById("auto-bright-min").value;
-			autoBrightMax = document.getElementById("auto-bright-max").value;
-
-			if (parseInt(autoBrightMin) > parseInt(autoBrightMax)) {
-				autoBrightMax = autoBrightMin;
-				document.getElementById("auto-bright-max").value = autoBrightMax;
-			}
-
-			autoBrightPeak = document.getElementById("auto-bright-peak").value;
-			sendCmd(CMD.SET_AUTO_BRIGHT, nstr(autoBrightEnabled) + nstr(autoBrightMin) + nstr(autoBrightMax) + nstr(autoBrightPeak));
-			sendCmd(CMD.REQ_AUTO_BRIGHT);
-
-			autoBrightDisplay = Number(document.getElementById("auto-bright-enabled").value);
-			enableSpecific("specific-layout-brightness-man", !autoBrightDisplay);
-			enableSpecific("specific-layout-brightness-auto", autoBrightDisplay);
-		});
-	});
-
 	const timeServerBtn = document.getElementById("timeserver-button");
 	if (timeServerBtn) {
 		timeServerBtn.addEventListener("click", function() {
@@ -1324,9 +1367,7 @@ document.addEventListener("DOMContentLoaded", function() {
 				document.getElementById("led-pin"),
 				document.getElementById("power-button-pin"),
 				document.getElementById("mode-button-pin"),
-				document.getElementById("speed-button-pin"),
-				document.getElementById("i2c-sda-pin"),
-				document.getElementById("i2c-scl-pin")
+				document.getElementById("speed-button-pin")
 			];
 
 			pinInputs.forEach(input => {
@@ -1337,13 +1378,6 @@ document.addEventListener("DOMContentLoaded", function() {
 			}
 
 			const pins = pinInputs.map(input => input.value);
-			const i2cPins = pins.slice(4);
-			const hasIncompleteI2cPins = i2cPins.includes("255") && !i2cPins.every(pin => pin === "255");
-			if (hasIncompleteI2cPins) {
-				pinInputs[4].setCustomValidity(i18next.t("settings.hardware-pins.i2c-pair"));
-				pinInputs[4].reportValidity();
-				return;
-			}
 
 			const assignedPins = pins.filter(pin => pin !== "255");
 			const hasDuplicate = new Set(assignedPins).size !== assignedPins.length;
@@ -1355,42 +1389,11 @@ document.addEventListener("DOMContentLoaded", function() {
 				return;
 			}
 
-			sendCmd(CMD.SET_HARDWARE_PINS, pins.map(nstr).join(""));
+			// No light sensor: the I2C bus stays disabled (255).
+			sendCmd(CMD.SET_HARDWARE_PINS, pins.concat(["255", "255"]).map(nstr).join(""));
 			sendCmd(CMD.REQ_CONFIG_VALUES);
 			showRebootRecommendedBanner();
 			debugMessage(`Hardware pins${debugMessageReconfigured}`);
-		});
-	}
-
-	const i2cScanBtn = document.getElementById("i2c-scan-button");
-	if (i2cScanBtn) {
-		i2cScanBtn.addEventListener("click", function() {
-			const i2cInputs = [
-				document.getElementById("i2c-sda-pin"),
-				document.getElementById("i2c-scl-pin")
-			];
-			const result = document.getElementById("i2c-scan-result");
-
-			i2cInputs.forEach(input => {
-				input.setCustomValidity("");
-			});
-			if (i2cInputs.some(input => !input.reportValidity())) {
-				return;
-			}
-
-			const pins = i2cInputs.map(input => input.value);
-			const hasIncompleteI2cPins = pins.includes("255") && !pins.every(pin => pin === "255");
-			if (hasIncompleteI2cPins) {
-				i2cInputs[0].setCustomValidity(i18next.t("settings.hardware-pins.i2c-pair"));
-				i2cInputs[0].reportValidity();
-				return;
-			}
-
-			if (result) {
-				result.value = i18next.t("settings.hardware-pins.i2c-scanning");
-			}
-			sendCmd(CMD.REQ_I2C_SCAN, pins.map(nstr).join(""));
-			debugMessage("I2C scan requested");
 		});
 	}
 
@@ -1421,9 +1424,6 @@ document.addEventListener("DOMContentLoaded", function() {
 			debugMessage(`Bootoption${debugMessageReconfigured}`);
 		});
 	});
-
-	const apBtn = document.getElementById("ap-button");
-	if (apBtn) apBtn.addEventListener("click", sendAccessPointSettings);
 
 	const disableBtn = document.getElementById("disable-button");
 	if (disableBtn) disableBtn.addEventListener("click", () => sendCmd(CMD.SET_WIFI_DISABLED));

@@ -309,7 +309,7 @@ void ensureAccessPointSettings() {
 
 void applyAccessPointSettings() {
     network.configureAccessPoint(static_cast<uint8_t>(G.accessPoint.mode),
-                                 G.hostname, G.accessPoint.password);
+                                 AP_SSID, G.accessPoint.password);
 }
 
 //------------------------------------------------------------------------------
@@ -634,7 +634,7 @@ void setup() {
         strcpy(G.openWeatherMap.apikey, "");
         strcpy(G.timeserver, "europe.pool.ntp.org");
         strlcpy(G.timezone, TZ_Europe_Berlin, sizeof(G.timezone));
-        strcpy(G.hostname, "ESPWordclock");
+        strcpy(G.hostname, "wordclock");
         strcpy(G.scrollingText, "HELLO WORLD ");
 
         G.h6 = DEFAULT_BRIGHTNESS;
@@ -690,7 +690,7 @@ void setup() {
 #ifdef MQTT_TOPIC
         strlcpy(G.mqtt.topic, MQTT_TOPIC, sizeof(G.mqtt.topic));
 #else
-        strcpy(G.mqtt.topic, "ESPWordclock");
+        strcpy(G.mqtt.topic, "wordclock");
 #endif
 
         G.clockTypeDef = DEFAULT_LAYOUT;
@@ -878,7 +878,7 @@ void setup() {
 
     //-------------------------------------
     Serial.println("--------------------------------------");
-    Serial.println("ESP Wordclock");
+    Serial.println("WordClock");
     Serial.printf("Version         : %s\n", VERSION);
 
 #ifdef ESP8266

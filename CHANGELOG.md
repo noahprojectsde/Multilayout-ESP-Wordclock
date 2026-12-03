@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Persistent access point next to the home WiFi (AP+STA). Connecting to it opens a captive portal that leads straight to the full web interface. Modes in Settings > Own access point: always on (default), 10 minutes after power-up, only without home WiFi, off. The SSID is the hostname, the WPA2 password defaults to `word1234clock!` and can be changed in the web interface. The access point follows the router's channel automatically.
+- New web interface: live preview of the front, hairlines instead of cards, light and dark theme (follows the system, sun/moon button to switch). No more light sensor settings; brightness follows the time of day.
+- Access point: fixed SSID `Wordclock`. The password is changed in a dialog with confirmation.
+- New defaults: layout `Ger11x11V3` without separate minute LEDs (121 LEDs), wiring from bottom left (`MIRROR_FRONT_HORIZONTAL`), 9:45 as "viertel vor zehn". Default hostname `wordclock`, name "WordClock" throughout.
 - ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
 
 ## V5.0.0
@@ -52,7 +55,7 @@ Fourth release candidate for 5.0.0. The web interface now stays in sync with the
 - The effect speed, the "It is" variant and the selected symbol are saved and survive a restart (#837, #839).
 - In "Random per word" mode the foreground colour can be edited again, so the saturation and brightness of the words can be changed (#838).
 - Changing a transition setting sends it to the clock once instead of twice (#835).
-- On the panbachi 11x11 the earlier minute dots stay lit, and the fire and rainbow cycle modes follow the mirror settings (#832, #578).
+- On the 11x11 V3 the earlier minute dots stay lit, and the fire and rainbow cycle modes follow the mirror settings (#832, #578).
 
 ### Improved
 

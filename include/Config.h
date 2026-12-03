@@ -41,7 +41,7 @@
 // #define DEFAULT_LAYOUT Ger10x11
 // 10 rows, 11 LEDs per row + 4 LEDs for minutes
 //
-#define DEFAULT_LAYOUT Ger10x11Alternative
+// #define DEFAULT_LAYOUT Ger10x11Alternative
 // 10 rows, each 11 LED's per row + 4 LED's for minutes, with modified
 // layout for extra words in the matrix from the Github user @dbambus
 //
@@ -66,8 +66,8 @@
 // #define DEFAULT_LAYOUT Ger11x11V2
 // 11 rows, each 11 LED's per row + 4 LED's for minutes plus twenty word
 //
-// #define DEFAULT_LAYOUT Ger11x11V3
-// 11 rows, each 11 LED's per row. Layout for panbachi/wordclock plate design
+#define DEFAULT_LAYOUT Ger11x11V3
+// 11 rows, each 11 LED's per row, no separate minute LEDs (121 LEDs)
 //
 // #define DEFAULT_LAYOUT Ger13x13
 // 13 rows, 13 LEDs per row
@@ -360,7 +360,7 @@
  *
  */
 #define CP_PROTECTED false
-#define CP_SSID "Connect_to_Wordclock"
+#define CP_SSID "WordClock-Setup"
 #define CP_PASSWORD "CHANGE_THIS_PASSWORD"
 
 //--------------------------------------------------------------------------
@@ -370,7 +370,8 @@
  * Besides joining your home WiFi the clock can keep its own access point
  * open. Connecting to it opens a captive portal that leads straight to the
  * full web interface. The mode and the password can be changed later in the
- * web interface (Settings > Access point); these are only the defaults.
+ * web interface (System > Access point); these are only the defaults. The
+ * SSID is fixed (AP_SSID).
  *
  * AP_DEFAULT_MODE:
  *   0 = off (access point only for the initial WiFi setup)
@@ -382,6 +383,8 @@
  * starts without a valid password, because it also exposes the OTA updater.
  */
 #define AP_DEFAULT_MODE 1
+// Fixed SSID of the access point. It cannot be changed in the web interface.
+#define AP_SSID "Wordclock"
 #define AP_DEFAULT_PASSWORD "word1234clock!"
 #define AP_AFTER_BOOT_MINUTES 10
 
@@ -421,8 +424,8 @@
 /*
  * Valid values [only one #define option]
  */
-// #define MINUTE_Off
-#define MINUTE_LED4x
+#define MINUTE_Off
+// #define MINUTE_LED4x
 // #define MINUTE_LED7x
 
 //--------------------------------------------------------------------------
@@ -450,7 +453,8 @@
  */
 #define REVERSE_MINUTE_DIR false
 #define MIRROR_FRONT_VERTICAL false
-#define MIRROR_FRONT_HORIZONTAL false
+// Wiring of the default front: LED 0 bottom left, rows in a serpentine.
+#define MIRROR_FRONT_HORIZONTAL true
 #define EXTRA_LED_PER_ROW false
 #define FLIP_HORIZONTAL_VERTICAL false
 #define MEANDER_ROWS true
