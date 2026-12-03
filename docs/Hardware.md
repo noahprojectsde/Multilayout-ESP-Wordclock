@@ -37,8 +37,10 @@ KDREIRHFÜNF
 ELFNEUNVIER
 WACHTZEHNRS
 BSECHSFMUHR
-EV·X·N·S·PI
+EVFXRNZSLPI
 ```
+
+Die unterste Zeile gehört zu keinem Wort und bleibt dunkel. Einzelminuten werden nicht angezeigt.
 
 LED 0 sitzt **unten links**, die Reihen laufen im Mäander (Schlangenlinie) nach oben. Andere Fronten und Verdrahtungen werden in der Weboberfläche unter *Anzeige* eingestellt.
 

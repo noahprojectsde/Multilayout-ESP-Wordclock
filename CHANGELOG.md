@@ -11,6 +11,7 @@
 - ESP8266: the default LED data pin is now GPIO2 (D4) and is driven by the UART1 hardware instead of bit-banging. GPIO3 (RX) keeps using DMA.
 - Documentation reworked: installation only via the flash page, WiFi setup via `WordClock-Setup`, new pages under `docs/` (installation, setup, web interface, hardware, smart home, troubleshooting) and an updated manual. Instructions for building it yourself were removed.
 - Web interface: noahprojects logo at the top left next to the WordClock name (only the mark on small screens), links point to wiki.noahprojects.de.
+- Default front: the bottom row reads `EVFXRNZSLPI` like the real front plate. It holds no words and stays dark; the minute dots in that row were removed (no single-minute display without minute LEDs).
 
 ## V5.0.0
 

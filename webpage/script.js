@@ -844,7 +844,7 @@ const PREVIEW_ROWS = [
 	"ELFNEUNVIER",
 	"WACHTZEHNRS",
 	"BSECHSFMUHR",
-	"EV*X*N*S*PI"
+	"EVFXRNZSLPI"
 ];
 // [row, first column, last column], columns counted from the left
 const PREVIEW_WORDS = {
@@ -865,7 +865,6 @@ const PREVIEW_HOURS = [
 	[9, 1, 5], [5, 5, 10], [8, 1, 4], [7, 3, 6], [8, 5, 8], [7, 0, 2]
 ];
 const PREVIEW_HOUR_NAMES = ["ZWÖLF", "EINS", "ZWEI", "DREI", "VIER", "FÜNF", "SECHS", "SIEBEN", "ACHT", "NEUN", "ZEHN", "ELF"];
-const PREVIEW_MINUTE_STARS = [2, 4, 6, 8];
 
 const preview = {
 	clockType: PREVIEW_CLOCK_TYPE,
@@ -880,11 +879,7 @@ function buildPreview() {
 	PREVIEW_ROWS.forEach(row => {
 		for (const letter of row) {
 			const cell = document.createElement("span");
-			if (letter === "*") {
-				cell.className = "star";
-			} else {
-				cell.textContent = letter;
-			}
+			cell.textContent = letter;
 			grid.appendChild(cell);
 		}
 	});
@@ -947,10 +942,6 @@ function renderPreview() {
 	});
 
 	const dots = minutes % 5;
-	const inWords = preview.minuteVariant === 3;
-	PREVIEW_MINUTE_STARS.forEach((col, i) => {
-		if (inWords && i < dots) lit.add(10 * 11 + col);
-	});
 
 	Array.from(grid.children).forEach((cell, index) => cell.classList.toggle("on", lit.has(index)));
 

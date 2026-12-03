@@ -48,7 +48,7 @@ const CONFIG = {
 	langVar0: 0, langVar1: 1, langVar2: 1, langVar3: 0, langVar4: 0,
 	layVar0: 0, layVar1: 0, layVar2: 1, layVar3: 0, layVar4: 0, layVar5: 1,
 	itIsVariant: 0, fireCooling: 65, fireSparking: 120,
-	secondVariant: 0, minuteVariant: 0, supportedMinuteVariants: 9,
+	secondVariant: 0, minuteVariant: 0, supportedMinuteVariants: 1,
 	clockTypeDef: 22, hasDreiviertel: true, hasTwenty: true,
 	isRomanLanguage: false, supportsSecondsFrame: false, hasWeatherLayout: false,
 	buildtype: 0, wType: 0, colortype: 1, effectBri: 50, effectSpeed: 5,
