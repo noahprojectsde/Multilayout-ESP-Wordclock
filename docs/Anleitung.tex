@@ -60,7 +60,9 @@
 
 \LARGE\textbf{{Anleitung}}\\
 \vspace{1em}
-\large{Für die Multilayout-ESP-Wordclock} \\
+\large{Für die WordClock}\\
+\vspace{0.5em}
+\normalsize{noahprojects} \\
 
 \par}
 
@@ -84,12 +86,12 @@
 
 \chapter{Einleitung}
 
-Diese Anleitung soll helfen, eine mehrsprachige Wortuhr zu bauen, die auf einem ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Mikrocontroller und einer programmierbaren LED-Leiste (WS2812 oder SK6812) basiert. Dieses Projekt wurde über mehrere Jahre von einer Vielzahl von Mitwirkenden auf GitHub entwickelt und frei zur Verfügung gestellt.\\
-Eine Wortuhr (auch als Wordclock bekannt) ist ein schönes DIY-Projekt für Anfänger, das Technologie und Design kombiniert, um eine funktionale und ästhetisch ansprechende Uhr zu schaffen. Egal, ob Sie Anfänger oder erfahrener Bastler sind, dieses Projekt ist eine großartige Gelegenheit, Ihre Fähigkeiten unter Beweis zu stellen und etwas wirklich Besonderes zu schaffen. Die Gestaltungsmöglichkeiten liegen vor allem im Rahmen und in der Wahl der Oberfläche der Uhr.
+Diese Anleitung soll helfen, eine mehrsprachige WordClock zu bauen, die auf einem ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Mikrocontroller und einer programmierbaren LED-Leiste (WS2812 oder SK6812) basiert. Dieses Projekt wurde über mehrere Jahre von einer Vielzahl von Mitwirkenden auf GitHub entwickelt und frei zur Verfügung gestellt.\\
+Eine WordClock (auch als Wortuhr bekannt) ist ein schönes DIY-Projekt für Anfänger, das Technologie und Design kombiniert, um eine funktionale und ästhetisch ansprechende Uhr zu schaffen. Egal, ob Sie Anfänger oder erfahrener Bastler sind, dieses Projekt ist eine großartige Gelegenheit, Ihre Fähigkeiten unter Beweis zu stellen und etwas wirklich Besonderes zu schaffen. Die Gestaltungsmöglichkeiten liegen vor allem im Rahmen und in der Wahl der Oberfläche der Uhr.
 
 \section{Hauptfunktionen}
 
-Die bereitgestellte Software zum Betreiben der Wortuhr hat mehrere Funktionen:
+Die bereitgestellte Software zum Betreiben der WordClock hat mehrere Funktionen:
 
 \begin{itemize}
     \item Mehrsprachig (Deutsch, Englisch, Niederländisch, Italienisch, Spanisch, Ungarisch, Französisch, Rumänisch, Schweizer Deutsch, Russisch, Schwedisch, Bengalisch und Türkisch)
@@ -104,10 +106,11 @@ Die bereitgestellte Software zum Betreiben der Wortuhr hat mehrere Funktionen:
     \item Geburtstags- und Silvester-Animationen
     \item Umgebungslicht (als Sekundenzeiger ausgeführt oder Ambientlight) mit frei einstellbarer LED-Anzahl
     \item Minuten- und Sekundenanzeige im Rahmen oder in Worten
-    \item Automatische Helligkeitsregelung (optional über Sensor)
+    \item Helligkeit nach Tageszeit in acht Zeitfenstern
     \item Offlinebetrieb (optional über entsprechende RTC)
     \item Zeitserver, Zeitzone und manuelle Uhrzeit im Web-Frontend einstellbar
-    \item Konfigurierbare Hardware- und I2C-Pins
+    \item Konfigurierbare Hardware-Pins
+    \item Eigener Access Point neben dem Heim-WLAN, mit festem Namen \say{Wordclock}
     \item Konfigurierbares Startverhalten
     \item Auswahl an dialektspezifischen Anzeigen
     \item MQTT- und Home-Assistant-Einbindung mit Autodiscovery
@@ -146,8 +149,6 @@ Die folgende Hardware/Software wird für dieses Projekt benötigt:
     \item NodeMCU oder vergleichbares Board mit ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Chip
     \item WS2812B RGB-LED-Streifen oder SK6812 RGBW-Streifen
     \item Stromversorgung 5 V / 2 A
-    \item Optional: LDR, 10 KOhm-Widerstand
-    \item Optional: BH1750 (digitaler Helligkeitssensor, anstatt LDR)
     \item Optional: DS3231 (Echtzeituhr, für den Offline-Betrieb)
 \end{itemize}
 
@@ -159,7 +160,7 @@ Die folgende Hardware/Software wird für dieses Projekt benötigt:
     \item Git
 \end{itemize}
 
-\chapter{Installation der Wortuhr Software}
+\chapter{Installation der WordClock-Software}
 
 \section{Erstmaliges Aufspielen einer Binary}
 Für das erstmalige Aufspielen stehen auf der GitHub-Seite rechts unter \say{Releases} fertige Versionen der Software zur Verfügung. Programme zum Aufspielen der Binary findet man z.B. unter \say{https://github.com/nodemcu/nodemcu-flasher}.
@@ -169,10 +170,10 @@ Für das erstmalige Aufspielen stehen auf der GitHub-Seite rechts unter \say{Rel
 \begin{enumerate}
     \item Installieren Sie die aktuellsten Versionen von PlatformIO, Node.js und Git manuell
     \item Dadurch wird Visual Studio Code installiert, mit einem PlatformIO-Symbol (Ameisenkopf/Alien) in der Seitenleiste
-    \item Gehen Sie zu \say{Quick Access / Miscellaneous} und geben Sie den Befehl \say{Clone Git Project} ein, und geben Sie \href{https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock}{https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock} als URL ein
+    \item Gehen Sie zu \say{Quick Access / Miscellaneous} und geben Sie den Befehl \say{Clone Git Project} ein, und geben Sie \href{https://github.com/noahprojectsde/Multilayout-ESP-Wordclock}{https://github.com/noahprojectsde/Multilayout-ESP-Wordclock} als URL ein
     \item Gehen Sie dann zu \say{Projekte}, fügen Sie das neue Projekt mit \say{Vorhandenes hinzufügen} zur Liste hinzu und klicken Sie auf \say{Öffnen}.
     \item In der PlatformIO-Seitenleiste erscheint nun \say{Project Tasks}. Wählen Sie den Befehl \say{General / Upload} (dauert ein paar Minuten, die Software wird zuerst erstellt).
-    \item Schließen Sie den ESP8266 über USB an. Wenn die Wortuhr-Software erstellt ist, wird sie auf dem ESP installiert.
+    \item Schließen Sie den ESP8266 über USB an. Wenn die WordClock-Software erstellt ist, wird sie auf dem ESP installiert.
 \end{enumerate}
 
 \section{macOS}
@@ -182,27 +183,27 @@ Der einfachste Weg ist die Installation mit \say{Homebrew}:
 \begin{lstlisting}
     brew install platformio
     brew install node
-    git clone https://github.com/ESPWortuhr/Wortuhr
-    cd Wortuhr
+    git clone https://github.com/noahprojectsde/Multilayout-ESP-Wordclock
+    cd Multilayout-ESP-Wordclock
     pio run -t upload
 \end{lstlisting}
 
-Dabei ist der ESP über USB angeschlossen. Die Wortuhr-Software wird dabei mittels PlatformIO erstellt und auf den ESP übertragen.
+Dabei ist der ESP über USB angeschlossen. Die WordClock-Software wird dabei mittels PlatformIO erstellt und auf den ESP übertragen.
 
 \section{Linux}
 
 \begin{lstlisting}
     python3 -c "$(curl -fsSL https://raw.githubusercontent.com/ platformio/platformio/master/scripts/get-platformio.py)"
     sudo apt install npm
-    git clone https://github.com/ESPWortuhr/Wortuhr
-    cd Wortuhr
+    git clone https://github.com/noahprojectsde/Multilayout-ESP-Wordclock
+    cd Multilayout-ESP-Wordclock
     pio run -t upload
 \end{lstlisting}
 
-Dabei ist der ESP über USB angeschlossen. Die Wortuhr-Software wird dabei mittels PlatformIO erstellt und auf den ESP übertragen.
+Dabei ist der ESP über USB angeschlossen. Die WordClock-Software wird dabei mittels PlatformIO erstellt und auf den ESP übertragen.
 
 \section{Erster Start und WLAN-Einrichtung}
-Nach dem erfolgreichen Aufspielen startet die Uhr neu. Falls noch keine WLAN-Daten hinterlegt sind, erstellt sie ein eigenes WLAN für die Einrichtung. Die Standard-SSID ist \say{Connect\_to\_Wordclock}, sofern sie in der Firmware-Konfiguration nicht geändert wurde.
+Nach dem erfolgreichen Aufspielen startet die Uhr neu. Falls noch keine WLAN-Daten hinterlegt sind, erstellt sie ein eigenes WLAN für die Einrichtung. Die Standard-SSID ist \say{WordClock-Setup} (\texttt{CP\_SSID} in \texttt{include/Config.h}).
 
 \begin{enumerate}
     \item Mit Smartphone oder Laptop mit dem WLAN der Uhr verbinden.
@@ -224,15 +225,13 @@ Wichtig: Das Standardpasswort \texttt{CHANGE\_THIS\_PASSWORD} darf für eine pro
 
 \chapter{Hardware}
 
-Für den Aufbau der Wortuhr wird folgende elektronische Hardware benötigt:
+Für den Aufbau der WordClock wird folgende elektronische Hardware benötigt:
 
 \begin{itemize}
     \item NodeMCU oder vergleichbares Board mit ESP8266-, ESP8285-, ESP32- oder ESP32-C3-Chip
     \item RGB-LED-Streifen WS2812B oder RGBW-Streifen SK6812
     \item Stromversorgung 5 V / 2 A
     \item Optional: Hardware-Taster für Power, Modus und Geschwindigkeit/Farbe
-    \item Optional: LDR, 10 KOhm Widerstand
-    \item Optional: BH1750 (digitaler Helligkeitssensor, ersetzt LDR)
     \item Optional: DS3231 (Echtzeituhr, für Offline-Betrieb)
 \end{itemize}
 
@@ -258,7 +257,7 @@ Die erste LED wird nun mit einer Diode in der Plus-Leitung betrieben. Die Durchl
 Das heißt, die erste LED wird sozusagen als Pegelanpassung missbraucht.
 
 \section{Anschlussbeispiel}
-Der Datenpin des LED-Streifens ist in der Grundeinstellung an dem Port \say{Rx} (GPIO3) angeschlossen. Damit bleibt die bisherige ESP8266-Ansteuerung mit festem RX-Pin kompatibel. Wird der LED-Pin in der Hardware-Konfiguration geändert, verwendet die Firmware auf dem ESP8266 automatisch die Bit-Bang-Ansteuerung für den gewählten GPIO. Wie auf dem Schaltbild muss eine Diode in die +5-V-Leitung der ersten LED. Die +5-V-Leitung zwischen der ersten und zweiten LED muss durchtrennt werden (aber nur diese, nicht Daten und GND!).
+Der Datenpin des LED-Streifens ist beim ESP8266 in der Grundeinstellung GPIO2 (D4 am Wemos D1 Mini bzw. NodeMCU) und wird über die UART1-Hardware angesteuert. GPIO3 (RX) wird per DMA angesteuert, jeder andere GPIO per Bit-Bang. Beim ESP32 ist GPIO3 voreingestellt. Wie auf dem Schaltbild muss eine Diode in die +5-V-Leitung der ersten LED. Die +5-V-Leitung zwischen der ersten und zweiten LED muss durchtrennt werden (aber nur diese, nicht Daten und GND!).
 Am zweiten Streifen wird dann zusätzlich vom Netzteil +5 V eingespeist. Die LEDs vom ersten Streifen werden dann sozusagen \say{rückwärts} mit den nötigen +5 V versorgt.
 
     \begin{figure} [h]
@@ -287,26 +286,24 @@ Die Firmware kann den Datenpin des LED-Streifens und drei optionale Hardware-Tas
         \hline
         Funktion & Standard-GPIO & Hinweis \\
         \hline
-        LED-Streifen & GPIO3 & Auf ESP8266 entspricht dies RX und nutzt die alte, feste Standard-Ansteuerung. \\
+        LED-Streifen & GPIO2 (ESP8266), GPIO3 (ESP32) & Auf dem ESP8266 entspricht GPIO2 dem Pin D4. \\
         \hline
-        Power-Taste & GPIO2 & Taster gegen GND; wird per internem Pull-up gelesen. \\
+        Power-Taste & 255 (aus) & Taster gegen GND; wird per internem Pull-up gelesen. \\
         \hline
-        Mode-Taste & GPIO13 & Kurzer Druck: nächster Modus; langer Druck: nächste Transition. \\
+        Mode-Taste & 255 (aus) & Kurzer Druck: nächster Modus; langer Druck: nächste Transition. \\
         \hline
-        Speed-Taste & GPIO14 & Kurzer Druck: Helligkeit; langer Druck: Farbton. \\
+        Speed-Taste & 255 (aus) & Kurzer Druck: Helligkeit; langer Druck: Farbton. \\
         \hline
     \end{tabularx}
     \caption{Standardbelegung der konfigurierbaren Hardware-Pins}
     \label{tab.HardwarePinsDefaults}
 \end{table}
 
-Die Taster werden mit \texttt{INPUT\_PULLUP} betrieben. Ein Taster verbindet den GPIO daher beim Drücken mit GND. Für alle vier Hardware-Pins gilt: Jeder GPIO darf nur einmal verwendet werden. Die Firmware prüft doppelte Pins und ungültige Werte und stellt bei ungültigen EEPROM-Werten wieder die Standard-Pins her.
+Die Taster werden mit \texttt{INPUT\_PULLUP} betrieben. Ein Taster verbindet den GPIO daher beim Drücken mit GND. Der Wert \texttt{255} deaktiviert einen Taster. Für alle vier Hardware-Pins gilt: Jeder GPIO darf nur einmal verwendet werden. Die Firmware prüft doppelte Pins und ungültige Werte und stellt bei ungültigen EEPROM-Werten wieder die Standard-Pins her.
 
-\subsection{I2C-Pins und I2C-Scan}
+\subsection{Echtzeituhr (RTC)}
 
-Im selben Bereich können auch die I2C-Pins für optionale I2C-Geräte wie BH1750-Helligkeitssensor oder DS3231-Echtzeituhr eingestellt werden. Für den ESP8266 sind die Standardwerte SDA = D2 und SCL = D1, beim klassischen ESP32 SDA = GPIO21 und SCL = GPIO22. Beim ESP32-C3 sind die I2C-Pins standardmäßig deaktiviert und müssen passend zum verwendeten Board gesetzt werden.
-
-Der Wert \texttt{255} deaktiviert einen I2C-Pin. SDA und SCL müssen immer gemeinsam gesetzt oder gemeinsam deaktiviert werden. Nach dem Speichern kann mit \say{I2C-Adressen suchen} geprüft werden, ob angeschlossene Geräte auf dem gewählten Bus antworten. Gefundene Adressen werden im Web-Frontend angezeigt; bei ungültigen oder deaktivierten Pins erscheint eine entsprechende Meldung.
+Eine optionale DS3231-Echtzeituhr wird am I2C-Bus angeschlossen, beim ESP8266 an SDA = D2 und SCL = D1. Die I2C-Pins werden in \texttt{include/Config.h} festgelegt.
 
 \subsection{Geeignete Pins je Controller}
 
@@ -359,7 +356,7 @@ Die Einschränkungen orientieren sich an den GPIO-Hinweisen der Espressif-Dokume
 \chapter{Funktionen der Uhrensoftware auf dem ESP}
 
 \section{Anzeigemodi im Web-Frontend}
-Die wichtigsten Funktionen werden im Web-Frontend unter \say{Funktionen} ausgewählt. Neben der klassischen Wortuhr stehen Sekundenanzeige, Digitaluhr, Laufschrift, Regenbogen, Farbwechsel, Feuer, feste Farbe und Symbol-Anzeige zur Verfügung. Je nach Modus werden darunter nur die jeweils passenden Einstellungen eingeblendet, zum Beispiel Geschwindigkeit, Helligkeit, Lauftext, Symbolauswahl oder die Feuer-Parameter.
+Die wichtigsten Funktionen werden im Web-Frontend unter \say{Funktionen} ausgewählt. Neben der klassischen WordClock-Anzeige stehen Sekundenanzeige, Digitaluhr, Laufschrift, Regenbogen, Farbwechsel, Feuer, feste Farbe und Symbol-Anzeige zur Verfügung. Je nach Modus werden darunter nur die jeweils passenden Einstellungen eingeblendet, zum Beispiel Geschwindigkeit, Helligkeit, Lauftext, Symbolauswahl oder die Feuer-Parameter.
 
     \begin{figure} [H]
         \centering
@@ -392,7 +389,7 @@ Unter \say{Funktionen} kann im Bereich \say{Übergang} eingestellt werden, wie �
 
 Im Bereich \say{Farben} wird über den \say{Farbmodus} festgelegt, wie die Wörter eingefärbt werden: \say{Monochrom} verwendet eine einzige Vordergrundfarbe, \say{Polychrom} blendet zeilenweise von der Vordergrundfarbe in eine zweite, frei wählbare \say{Sekundärfarbe} über, und \say{Wortweise zufällig} färbt jedes angezeigte Wort einzeln zufällig ein. Der Farbmodus wirkt sowohl auf die laufende Anzeige als auch auf Übergänge. Vordergrund-, Sekundär-, Hintergrund- und, bei aktivem Sekundenrahmen, Rahmenfarbe werden über die jeweilige Auswahl und das Farbrad darunter gesetzt.
 
-Der Farbverlauf des Modus \say{Polychrom} gilt nicht nur für die Wortuhr, sondern auch für Digitaluhr, Laufschrift, feste Farbe und Symbol-Anzeige. Die Minuten-LEDs leuchten in diesem Modus in der Sekundärfarbe, also in der Farbe der untersten Zeile. \say{Wortweise zufällig} benötigt einzelne Wörter und wirkt deshalb nur in der Wortuhr; in allen anderen Modi wird stattdessen die Vordergrundfarbe verwendet. Farbänderungen werden auch während eines laufenden Übergangs sofort übernommen, ohne dass die Animation neu startet.
+Der Farbverlauf des Modus \say{Polychrom} gilt nicht nur für die WordClock-Anzeige, sondern auch für Digitaluhr, Laufschrift, feste Farbe und Symbol-Anzeige. Die Minuten-LEDs leuchten in diesem Modus in der Sekundärfarbe, also in der Farbe der untersten Zeile. \say{Wortweise zufällig} benötigt einzelne Wörter und wirkt deshalb nur in der WordClock-Anzeige; in allen anderen Modi wird stattdessen die Vordergrundfarbe verwendet. Farbänderungen werden auch während eines laufenden Übergangs sofort übernommen, ohne dass die Animation neu startet.
 
 Einige Animationen werden auch für besondere Ereignisse verwendet. An Silvester zeigt die Uhr einen Countdown und anschließend eine Feuerwerksanimation. Im Bereich \say{Geburtstage} können bis zu fünf Termine im Format \texttt{MM-DD} hinterlegt werden. An diesen Tagen erscheint alle fünf Minuten eine Feuerwerksanimation. Bei kompatiblen Frontplatten werden währenddessen die Wörter \say{Happy Birthday} statt der Uhrzeit angezeigt.
 
@@ -435,7 +432,7 @@ Die WLAN-Konfiguration befindet sich im Web-Frontend unter \say{Einstellungen} i
     \end{figure}
  
 \section{Hostname}
-Unter \say{Einstellungen} im Bereich \say{Hostname} wird der Name festgelegt, unter dem sich die Uhr im Netzwerk anmeldet. Die Voreinstellung ist \say{ESPWordclock}. Ein neuer Hostname wird gespeichert und sofort übernommen, ein Neustart ist nicht nötig; auf ESP32-Boards verbindet sich die Uhr dabei kurz neu mit dem WLAN. In Netzwerken mit mDNS-Unterstützung ist das Web-Frontend anschließend auch ohne IP-Adresse unter \texttt{http://<Hostname>.local} erreichbar. Werden mehrere Uhren im selben Netzwerk betrieben, sollte jede einen eigenen Hostnamen erhalten.
+Unter \say{Einstellungen} im Bereich \say{Hostname} wird der Name festgelegt, unter dem sich die Uhr im Netzwerk anmeldet. Die Voreinstellung ist \say{wordclock}, das Web-Frontend ist damit unter \texttt{http://wordclock.local} erreichbar. Ein neuer Hostname wird gespeichert und sofort übernommen, ein Neustart ist nicht nötig; auf ESP32-Boards verbindet sich die Uhr dabei kurz neu mit dem WLAN. In Netzwerken mit mDNS-Unterstützung ist das Web-Frontend anschließend auch ohne IP-Adresse unter \texttt{http://<Hostname>.local} erreichbar. Werden mehrere Uhren im selben Netzwerk betrieben, sollte jede einen eigenen Hostnamen erhalten.
 
 \section{Zeitserver (NTP Server)}
 Falls die Uhr an das eigene WLAN mit Internet angebunden wird, kann ein Zeitserver hinterlegt werden. Dieser sorgt dafür, dass die Uhrzeit zyklisch sekundengenau gestellt wird. 
@@ -461,19 +458,27 @@ Im Bereich \say{Uhrzeit manuell einstellen} kann die Uhrzeit direkt gesetzt werd
         \label{abb.WebFrontendTimezone}
     \end{figure}
  
-\section{Automatische Helligkeitsregelung}
-Falls der optionale LDR an der Uhr angeschlossen wurde, ist es möglich, die Helligkeit automatisch, abhängig der Umgebungshelligkeit, regeln zu lassen. Dazu muss folgende Einstellung aktiviert werden. Durch das Feld Kalibrierung kann man die Grundhelligkeit an seine eigenen Wünsche anpassen.
-
-Die automatische Helligkeit wird im Web-Frontend unter \say{Einstellungen} im Bereich \say{Helligkeit} konfiguriert. Im Modus \say{Automatisch} können minimale und maximale LED-Helligkeit sowie das Referenz-Umgebungslicht angepasst werden.
+\section{Helligkeit nach Tageszeit}
+Die Helligkeit wird im Web-Frontend unter \say{Farben} im Bereich \say{Helligkeit} zeitabhängig gesetzt. Dafür stehen acht Zeitfenster von 0:00 bis 23:59 Uhr zur Verfügung, die jeweils auf 100 \%, 80 \%, 60 \%, 40 \%, 20 \% oder \say{Aus} gestellt werden können. So leuchtet die Uhr nachts automatisch dunkler, ganz ohne Helligkeitssensor.
 
     \begin{figure} [H]
         \centering
-        \includegraphics[width=0.9\linewidth]{Logos/WebFrontendAutoBrightness.png}
-        \caption{Automatische Helligkeitsregelung im Web-Frontend}
-        \label{abb.WebFrontendAutoBrightness}
+        \includegraphics[width=0.9\linewidth]{Logos/WebFrontendBrightness.png}
+        \caption{Helligkeit nach Tageszeit im Web-Frontend}
+        \label{abb.WebFrontendBrightness}
     \end{figure}
 
-Im manuellen Modus kann die Helligkeit zeitabhängig gesetzt werden. Dafür stehen Zeitbereiche von 0:00 bis 23:59 Uhr zur Verfügung, die jeweils auf 100 \%, 80 \%, 60 \%, 40 \%, 20 \% oder \say{Aus} gestellt werden können. So kann die Uhr nachts automatisch dunkler leuchten, auch wenn kein Helligkeitssensor angeschlossen ist.
+\section{Eigener Access Point}
+Zusätzlich zum Heim-WLAN kann die Uhr ein eigenes WLAN mit dem festen Namen \say{Wordclock} öffnen. Wer sich damit verbindet, landet über ein Captive Portal direkt im Web-Frontend; die Uhr ist dann unter \texttt{http://4.3.2.1} erreichbar. Das Standardpasswort ist \texttt{word1234clock!}. Es wird unter \say{Einstellungen} im Bereich \say{Eigener Access Point} über die Schaltfläche \say{Passwort ändern} in einem Dialog mit Wiederholung geändert und muss 8 bis 29 Zeichen lang sein.
+
+Der Access Point kann immer an sein, nur in den ersten 10 Minuten nach dem Start, nur solange das Heim-WLAN nicht erreichbar ist, oder ganz aus.
+
+    \begin{figure} [H]
+        \centering
+        \includegraphics[width=0.9\linewidth]{Logos/WebFrontendAccessPoint.png}
+        \caption{Eigener Access Point im Web-Frontend}
+        \label{abb.WebFrontendAccessPoint}
+    \end{figure}
 
 \section{LED-Typ, Weißpunkt und Wetterdaten}
 
@@ -485,13 +490,12 @@ Für Wetter-Frontplatten kann im Bereich \say{Wetter} ein OpenWeatherMap-API-Sch
 
 Die Uhr kann über MQTT in ein Smart-Home-System eingebunden werden. Im Web-Frontend befindet sich dafür der Bereich \say{Smart Home}. Dort werden MQTT aktiviert sowie Serveradresse, Port, Benutzername, Passwort, Client-ID und Topic gespeichert. Die MQTT-Zugangsdaten können alternativ bereits in \texttt{include/Config.h} vorkonfiguriert werden.
 
-Über MQTT lassen sich grundlegende Funktionen wie Ein-/Ausschalten, Helligkeit, Farbe, Effekt bzw. Modus, Lauftext, automatische Helligkeit und Übergangseinstellungen steuern. Statuswerte wie aktuelle Farbe, Helligkeit, Modus, WLAN-Signal, Uptime und Sensordaten werden ebenfalls veröffentlicht.
+Über MQTT lassen sich grundlegende Funktionen wie Ein-/Ausschalten, Helligkeit, Farbe, Effekt bzw. Modus, Lauftext und Übergangseinstellungen steuern. Statuswerte wie aktuelle Farbe, Helligkeit, Modus, WLAN-Signal und Uptime werden ebenfalls veröffentlicht.
 
 Als Effekte stehen \say{Wordclock}, \say{Seconds}, \say{Digitalclock}, \say{Scrollingtext}, \say{Rainbowcycle}, \say{Rainbow}, \say{Fire}, \say{Color} und \say{Symbol} zur Auswahl. Für Helligkeit und Farbe gelten folgende Regeln:
 
 \begin{itemize}
     \item Ein Helligkeitsbefehl setzt die Helligkeit von Vordergrund- und Sekundärfarbe gemeinsam. Im Farbmodus \say{Polychrom} wird dadurch der gesamte Verlauf einschließlich der Minuten-LEDs gleichmäßig heller oder dunkler. Ein im Web-Frontend eingestellter Helligkeitsunterschied zwischen beiden Farben geht dabei verloren.
-    \item Ist die automatische Helligkeitsregelung aktiv, werden Helligkeitsbefehle über MQTT ignoriert.
     \item Ein Farbbefehl ändert nur die Vordergrundfarbe. Die Sekundärfarbe kann ausschließlich im Web-Frontend gewählt werden.
     \item Ein- und Ausschalten wirkt auf alle Farben; beim Einschalten wird die vorherige Helligkeit wiederhergestellt.
 \end{itemize}

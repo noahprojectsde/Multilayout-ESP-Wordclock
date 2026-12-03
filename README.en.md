@@ -11,21 +11,21 @@
 
 🇬🇧 English | [🇩🇪 Deutsch](README.md)
 
-# ESP Wordclock
+# ESP WordClock
 
-<img src="pics/wortuhr-webpage-light.png" alt="Web interface in light mode, desktop on the left, phone on the right"/>
-<img src="pics/wortuhr-webpage-dark.png" alt="Web interface in dark mode, desktop on the left, phone on the right"/>
+<img src="pics/wordclock-webpage-light.png" alt="Web interface in light mode, desktop on the left, phone on the right"/>
+<img src="pics/wordclock-webpage-dark.png" alt="Web interface in dark mode, desktop on the left, phone on the right"/>
 
 Firmware for a multilingual word clock with an ESP8266, ESP32 or ESP32-C3 and an LED strip (WS2812 or SK6812).
 
 ## Features
 
 - **15 languages and dialects** with more than 30 front layouts
-- **Web interface** in a liquid glass look with light and dark mode, a sidebar on desktop and a tab bar on phones, in seven languages
+- **Web interface** plain and clear, with a live preview of the front, light and dark mode (follows the system, switchable) and a tab bar, in seven languages
 - **Colours:** colour wheel with brightness, colour temperature and favourites. Colour modes single colour, "Polychrome" (gradient from a primary to a secondary colour) and "Random per word". RGB and RGBW LEDs
 - **Modes:** word clock, digital clock, scrolling text, symbols, colour, rainbow, fire, seconds and seconds frame
 - **Transitions** between minutes, e.g. roll, fade, laser, matrix rain or fireworks
-- **Brightness** by time of day or automatically via LDR or BH1750
+- **Brightness** by time of day, in eight time slots
 - **Offline setup:** the setup portal sets the time (from your phone), colour, front layout and build type without any home network, an RTC keeps the time through power cuts
 - **Home Assistant** via MQTT with auto-discovery
 - **Updates** through the web interface without a cable
@@ -41,8 +41,8 @@ Firmware for a multilingual word clock with an ESP8266, ESP32 or ESP32-C3 and an
 ## Quick start
 
 1. Flash the matching firmware from the [releases page](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) or build it yourself.
-2. Connect to the WiFi network `Connect_to_Wordclock` and enter your home WiFi in the portal, or set time, colour and front there without WiFi.
-3. Open the web interface at the IP address the clock shows.
+2. Connect to the WiFi network `WordClock-Setup` and enter your home WiFi in the portal, or set time, colour and front there without WiFi.
+3. Open the web interface at http://wordclock.local or the IP address the clock shows.
 
 ## Documentation
 
