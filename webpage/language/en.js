@@ -1,26 +1,29 @@
 let TRANSLATION_EN_US = {
-	"title": "Wordclock",
+	"title": "WordClock",
 	"menu": {
 		"more": "More",
 		"view": "Display",
 		"language": {
 			"label": "Language",
-			"de": "🇩🇪 German",
-			"en": "🇬🇧 English",
-			"nl": "🇳🇱 Dutch",
-			"es": "🇪🇸 Spanish",
-			"it": "🇮🇹 Italian",
-			"hu": "🇭🇺 Hungarian",
-			"ru": "🇷🇺 Russian"
+			"de": "German",
+			"en": "English",
+			"nl": "Dutch",
+			"es": "Spanish",
+			"it": "Italian",
+			"hu": "Hungarian",
+			"ru": "Russian"
 		}
 	},
 	"connection-lost": {
 		"button": "Connect",
-		"text": "The connection to the Word Clock has been lost."
+		"text": "The connection to the WordClock has been lost."
 	},
 	"reboot-recommended": {
 		"button": "Restart",
 		"text": "A restart is recommended to apply the changed setting."
+	},
+	"theme": {
+		"toggle": "Switch light/dark"
 	},
 	"status": {
 		"online": "Connected",
@@ -53,7 +56,7 @@ let TRANSLATION_EN_US = {
 		},
 		"mode": {
 			"h2": "Mode",
-			"wordclock": "Wordclock",
+			"wordclock": "WordClock",
 			"color": "Color",
 			"seconds": "Seconds",
 			"digital-clock": "Digital Clock",
@@ -130,43 +133,43 @@ let TRANSLATION_EN_US = {
 			"h2": "Front",
 			"text": "Changes to the matrix size are only applied when the clock is restarted.",
 			"variant": "Choice of Clock Variant",
-			"de-10-11": "🇩🇪 10 × 11",
-			"de-10-11-alt": "🇩🇪 10 × 11 Alternative",
-			"de-10-11-clock": "🇩🇪 10 × 11 Clock",
-			"de-10-11-nero": "🇩🇪 10 × 11 Nero",
-			"de-10-11-mrrioes": "🇩🇪 10 × 11 mrrioes",
-			"de-10-11-bayerisch": "🇩🇪 10 × 11 Bavarian",
-			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Swabian Style",
-			"de-11-11": "🇩🇪 11 × 11",
-			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Swabian Style",
-			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
-			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
-			"de-13-13": "🇩🇪 13 × 13",
-			"de-22-11-weather": "🇩🇪 22 × 11 Weather",
-			"de-16-8": "🇩🇪 16 × 8",
-			"de-16-18": "🇩🇪 16 × 18",
-			"de-08-08": "🇩🇪 8 × 8",
-			"de-08-08-viertel": "🇩🇪 8 × 8 Quarter hours",
-			"en-10-11": "🇬🇧 10 × 11",
-			"en-08-08": "🇬🇧 8 × 8",
-			"en-11-12": "🇬🇧 11 × 12",
-			"nl-10-11": "🇳🇱 10 × 11",
-			"es-10-11": "🇪🇸 10 × 11",
-			"es-08-08-cuarto": "🇪🇸 8 × 8 Quarter hours",
-			"it-10-11": "🇮🇹 10 × 11",
-			"hu-10-10": "🇭🇺 10 x 10",
-			"ch-10-11": "🇨🇭 10 x 11",
-			"ro-10-11": "🇷🇴 10 x 11",
-			"fr-10-11": "🇫🇷 10 x 11",
-			"se-10-11": "🇸🇪 10 × 11",
-			"ru-10-11": "🇷🇺 10 × 11",
-			"bn-9-8": "🇧🇩 9 × 8",
-			"tr-10-11": "🇹🇷 10 × 11",
-			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
-			"ch-10-11-zh": "🇨🇭 10 x 11 Zurich German",
+			"de-10-11": "10 × 11",
+			"de-10-11-alt": "10 × 11 Alternative",
+			"de-10-11-clock": "10 × 11 Clock",
+			"de-10-11-nero": "10 × 11 Nero",
+			"de-10-11-mrrioes": "10 × 11 mrrioes",
+			"de-10-11-bayerisch": "10 × 11 Bavarian",
+			"de-10-11-schwaebisch": "10 × 11 Swabian Style",
+			"de-11-11": "11 × 11",
+			"de-11-11-schwaebisch": "11 × 11 Swabian Style",
+			"de-11-11-v2": "11 × 11 Version 2",
+			"de-11-11-v3": "11 × 11 Version 3",
+			"de-13-13": "13 × 13",
+			"de-22-11-weather": "22 × 11 Weather",
+			"de-16-8": "16 × 8",
+			"de-16-18": "16 × 18",
+			"de-08-08": "8 × 8",
+			"de-08-08-viertel": "8 × 8 Quarter hours",
+			"en-10-11": "10 × 11",
+			"en-08-08": "8 × 8",
+			"en-11-12": "11 × 12",
+			"nl-10-11": "10 × 11",
+			"es-10-11": "10 × 11",
+			"es-08-08-cuarto": "8 × 8 Quarter hours",
+			"it-10-11": "10 × 11",
+			"hu-10-10": "10 x 10",
+			"ch-10-11": "10 x 11",
+			"ro-10-11": "10 x 11",
+			"fr-10-11": "10 x 11",
+			"se-10-11": "10 × 11",
+			"ru-10-11": "10 × 11",
+			"bn-9-8": "9 × 8",
+			"tr-10-11": "10 × 11",
+			"ch-10-11-v2": "10 x 11 Version 2",
+			"ch-10-11-zh": "10 x 11 Zurich German",
 			"invert-min-dir": "Invert Minute Counting Direction",
-			"mirror-vertically": "Mirror Word Clock Vertically",
-			"mirror-horizontally": "Mirror Word Clock Horizontally",
+			"mirror-vertically": "Mirror WordClock Vertically",
+			"mirror-horizontally": "Mirror WordClock Horizontally",
 			"extra-led-per-row": "Add Extra LED per Row",
 			"flip-horz-vert": "Flip Horizontally and Vertically Layout",
 			"meander-rows": "Rows placed in meanders",
@@ -250,7 +253,7 @@ let TRANSLATION_EN_US = {
 			"ws2812-rbg": "WS2812 RBG",
 			"ws2812-bgr": "WS2812 BGR",
 			"sk6812-brgw": "SK6812 RGBW",
-			"save": "Save Setting"
+			"save": "Save"
 		},
 		"hardware-pins": {
 			"h2": "Hardware pins",
@@ -270,7 +273,7 @@ let TRANSLATION_EN_US = {
 			"i2c-invalid": "Invalid I2C pins.",
 			"i2c-pair": "SDA and SCL must both be set or both be disabled.",
 			"duplicate": "Each pin can only be used once.",
-			"save": "Save Setting"
+			"save": "Save"
 		},
 		"whitetype": {
 			"h2": "White LED type",
@@ -282,20 +285,24 @@ let TRANSLATION_EN_US = {
 		"time-server": {
 			"h2": "Time Server",
 			"label": "Time Server",
-			"save": "Save Setting"
+			"save": "Save"
 		},
 		"timezone": {
 			"h2": "Timezone",
 			"label": "POSIX timezone",
-			"save": "Save Setting"
+			"save": "Save"
 		},
 		"manual-time": {
 			"h2": "Set Time Manually",
 			"time": "Time",
-			"save": "Save Setting"
+			"save": "Save"
+		},
+		"time": {
+			"h2": "Time"
 		},
 		"brightness": {
 			"h2": "Brightness",
+			"help-time": "Brightness by time of day.",
 			"mode": "Mode",
 			"automatic": "Automatic",
 			"manual": "Manual",
@@ -332,13 +339,13 @@ let TRANSLATION_EN_US = {
 		"hostname": {
 			"h2": "Hostname",
 			"label": "Hostname",
-			"save": "Save Setting"
+			"save": "Save"
 		},
 		"weather": {
 			"h2": "Weather",
 			"api-key": "OpenWeatherMap API Key",
 			"city-id": "OpenWeatherMap City ID",
-			"save": "Save Setting"
+			"save": "Save"
 		},
 		"wifi": {
 			"h2": "Wi-Fi",
@@ -359,13 +366,20 @@ let TRANSLATION_EN_US = {
 			"mode-after-boot": "10 minutes after power-up",
 			"mode-without-wifi": "Only without home Wi-Fi",
 			"mode-off": "Off",
-			"ssid": "Wi-Fi name (= hostname)",
-			"password": "New password",
+			"ssid": "Wi-Fi name",
+			"password": "Password",
+			"change-password": "Change password",
+			"password-help": "New Wi-Fi password for the clock's access point. " +
+				"Connected devices are dropped and have to reconnect.",
+			"new-password": "New password",
+			"repeat-password": "Repeat password",
 			"password-invalid": "The password must be 8 to 29 characters long.",
+			"password-mismatch": "The passwords do not match.",
+			"cancel": "Cancel",
 			"status": "Status",
 			"status-active": "Active, IP {{ip}}, {{count}} device(s) connected",
 			"status-inactive": "Inactive",
-			"save": "Save setting"
+			"save": "Save"
 		},
 		"restart": {
 			"h2": "Restart / Reset",
@@ -378,7 +392,7 @@ let TRANSLATION_EN_US = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "The software of the Word Clock can be controlled using MQTT. Here you can integrate the clock via your existing Home Assistant setup in order to be able to control rudimentary functions.",
+			"text": "The software of the WordClock can be controlled using MQTT. Here you can integrate the clock via your existing Home Assistant setup in order to be able to control rudimentary functions.",
 			"activate": "Activate MQTT",
 			"server": "Server Address",
 			"port": "Port",
@@ -386,7 +400,7 @@ let TRANSLATION_EN_US = {
 			"password": "Password",
 			"client-id": "Client ID",
 			"topic": "Topic",
-			"save": "Save Settings",
+			"save": "Save",
 			"discovery": "Send HA Discovery",
 			"status": "Status",
 			"status-not-configured": "Not configured",
@@ -402,7 +416,7 @@ let TRANSLATION_EN_US = {
 	},
 	"about": {
 		"h1": "About",
-		"text-general": "The software of this Word Clock is based on the Word Clock by <a href='https://web.archive.org/web/20180422160812/http://www.ulrichradig.de/home/index.php/projekte/wort-uhr-neu'>Ulrich Radig (as of 2019)</a> and is now being further developed <a href='https://github.com/ESPWortuhr/Wortuhr/graphs/contributors'>by the community</a> on <a href='https://github.com/ESPWortuhr/Wortuhr'>GitHub</a>.",
+		"text-general": "The software of this WordClock is based on the WordClock by <a href='https://web.archive.org/web/20180422160812/http://www.ulrichradig.de/home/index.php/projekte/wort-uhr-neu'>Ulrich Radig (as of 2019)</a> and is now being further developed <a href='https://github.com/ESPWortuhr/Wortuhr/graphs/contributors'>by the community</a> on <a href='https://github.com/ESPWortuhr/Wortuhr'>GitHub</a>.",
 		"text-update": "An update of the software is possible, please <a href='update' onmouseover='javascript:event.target.port=81'>switch to the update page</a>.",
 		"text-license": "This project is open source licensed under the BSD 3-Clause License.",
 		"debug": "Debug Output"

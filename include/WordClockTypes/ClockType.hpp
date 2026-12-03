@@ -156,6 +156,9 @@ public:
 
     virtual bool hasDreiviertel() { return false; }
 
+    // Default for "dreiviertel" when the layout is selected.
+    virtual bool prefersDreiviertel() { return hasDreiviertel(); }
+
     virtual bool hasTwenty() { return true; }
 
     virtual bool hasTwentyfive() { return false; }

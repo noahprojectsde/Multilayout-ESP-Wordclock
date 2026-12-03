@@ -1,26 +1,29 @@
 let TRANSLATION_DE_DE = {
-	"title": "Wortuhr",
+	"title": "WordClock",
 	"menu": {
 		"more": "Mehr",
 		"view": "Anzeige",
 		"language": {
 			"label": "Sprache",
-			"de": "🇩🇪 Deutsch",
-			"en": "🇬🇧 Englisch",
-			"nl": "🇳🇱 Niederländisch",
-			"es": "🇪🇸 Spanisch",
-			"it": "🇮🇹 Italienisch",
-			"hu": "🇭🇺 Ungarisch",
-			"ru": "🇷🇺 Russisch"
+			"de": "Deutsch",
+			"en": "Englisch",
+			"nl": "Niederländisch",
+			"es": "Spanisch",
+			"it": "Italienisch",
+			"hu": "Ungarisch",
+			"ru": "Russisch"
 		}
 	},
 	"connection-lost": {
 		"button": "Verbinden",
-		"text": "Die Verbindung zur Wortuhr wurde unterbrochen."
+		"text": "Die Verbindung zur WordClock wurde unterbrochen."
 	},
 	"reboot-recommended": {
 		"button": "Neu starten",
 		"text": "Ein Neustart wird empfohlen, um die geänderte Einstellung zu übernehmen."
+	},
+	"theme": {
+		"toggle": "Hell/Dunkel umschalten"
 	},
 	"status": {
 		"online": "Verbunden",
@@ -53,7 +56,7 @@ let TRANSLATION_DE_DE = {
 		},
 		"mode": {
 			"h2": "Modus",
-			"wordclock": "Wortuhr",
+			"wordclock": "WordClock",
 			"color": "Farbe",
 			"seconds": "Sekunden",
 			"digital-clock": "Digitaluhr",
@@ -130,43 +133,43 @@ let TRANSLATION_DE_DE = {
 			"h2": "Front",
 			"text": "Änderungen der Matrixgröße werden erst mit einem Neustart der Uhr übernommen.",
 			"variant": "Wahl der Uhrvariante",
-			"de-10-11": "🇩🇪 10 × 11",
-			"de-10-11-alt": "🇩🇪 10 × 11 Alternativ",
-			"de-10-11-clock": "🇩🇪 10 × 11 Uhr",
-			"de-10-11-nero": "🇩🇪 10 × 11 Nero",
-			"de-10-11-mrrioes": "🇩🇪 10 × 11 mrrioes",
-			"de-10-11-bayerisch": "🇩🇪 10 × 11 Bayerisch",
-			"de-10-11-schwaebisch": "🇩🇪 10 × 11 Schwäbisch",
-			"de-11-11": "🇩🇪 11 × 11",
-			"de-11-11-schwaebisch": "🇩🇪 11 × 11 Schwäbisch",
-			"de-11-11-v2": "🇩🇪 11 × 11 Version 2",
-			"de-11-11-v3": "🇩🇪 11 × 11 (panbachi)",
-			"de-13-13": "🇩🇪 13 × 13",
-			"de-22-11-weather": "🇩🇪 22 × 11 Wetter",
-			"de-16-8": "🇩🇪 16 × 8",
-			"de-16-18": "🇩🇪 16 × 18",
-			"de-08-08": "🇩🇪 8 × 8",
-			"de-08-08-viertel": "🇩🇪 8 × 8 Viertelstunden",
-			"en-10-11": "🇬🇧 10 × 11",
-			"en-08-08": "🇬🇧 8 × 8",
-			"en-11-12": "🇬🇧 11 × 12",
-			"nl-10-11": "🇳🇱 10 × 11",
-			"es-10-11": "🇪🇸 10 × 11",
-			"es-08-08-cuarto": "🇪🇸 8 × 8 Viertelstunden",
-			"it-10-11": "🇮🇹 10 × 11",
-			"hu-10-10": "🇭🇺 10 x 10",
-			"ch-10-11": "🇨🇭 10 x 11",
-			"ro-10-11": "🇷🇴 10 x 11",
-			"fr-10-11": "🇫🇷 10 x 11",
-			"se-10-11": "🇸🇪 10 × 11",
-			"ru-10-11": "🇷🇺 10 × 11",
-			"ch-10-11-v2": "🇨🇭 10 x 11 Version 2",
-			"ch-10-11-zh": "🇨🇭 10 x 11 Züridütsch",
-			"bn-9-8": "🇧🇩 9 × 8",
-			"tr-10-11": "🇹🇷 10 × 11",
+			"de-10-11": "10 × 11",
+			"de-10-11-alt": "10 × 11 Alternativ",
+			"de-10-11-clock": "10 × 11 Uhr",
+			"de-10-11-nero": "10 × 11 Nero",
+			"de-10-11-mrrioes": "10 × 11 mrrioes",
+			"de-10-11-bayerisch": "10 × 11 Bayerisch",
+			"de-10-11-schwaebisch": "10 × 11 Schwäbisch",
+			"de-11-11": "11 × 11",
+			"de-11-11-schwaebisch": "11 × 11 Schwäbisch",
+			"de-11-11-v2": "11 × 11 Version 2",
+			"de-11-11-v3": "11 × 11 Version 3",
+			"de-13-13": "13 × 13",
+			"de-22-11-weather": "22 × 11 Wetter",
+			"de-16-8": "16 × 8",
+			"de-16-18": "16 × 18",
+			"de-08-08": "8 × 8",
+			"de-08-08-viertel": "8 × 8 Viertelstunden",
+			"en-10-11": "10 × 11",
+			"en-08-08": "8 × 8",
+			"en-11-12": "11 × 12",
+			"nl-10-11": "10 × 11",
+			"es-10-11": "10 × 11",
+			"es-08-08-cuarto": "8 × 8 Viertelstunden",
+			"it-10-11": "10 × 11",
+			"hu-10-10": "10 x 10",
+			"ch-10-11": "10 x 11",
+			"ro-10-11": "10 x 11",
+			"fr-10-11": "10 x 11",
+			"se-10-11": "10 × 11",
+			"ru-10-11": "10 × 11",
+			"ch-10-11-v2": "10 x 11 Version 2",
+			"ch-10-11-zh": "10 x 11 Züridütsch",
+			"bn-9-8": "9 × 8",
+			"tr-10-11": "10 × 11",
 			"invert-min-dir": "Minutenzählrichtung invertieren",
-			"mirror-vertically": "Wortuhr vertikal spiegeln",
-			"mirror-horizontally": "Wortuhr horizontal spiegeln",
+			"mirror-vertically": "WordClock vertikal spiegeln",
+			"mirror-horizontally": "WordClock horizontal spiegeln",
 			"flip-horz-vert": "Horizontales und vertikales Layout drehen",
 			"extra-led-per-row": "Extra LED pro Reihe hinzufügen",
 			"meander-rows": "Reihen in Mäander angeordnet",
@@ -250,7 +253,7 @@ let TRANSLATION_DE_DE = {
 			"ws2812-rbg": "WS2812 RBG",
 			"ws2812-bgr": "WS2812 BGR",
 			"sk6812-brgw": "SK6812 RGBW",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"hardware-pins": {
 			"h2": "Hardware-Pins",
@@ -270,7 +273,7 @@ let TRANSLATION_DE_DE = {
 			"i2c-invalid": "Ungültige I2C-Pins.",
 			"i2c-pair": "SDA und SCL müssen beide gesetzt oder beide deaktiviert sein.",
 			"duplicate": "Jeder Pin darf nur einmal verwendet werden.",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"whitetype": {
 			"h2": "Typ der Weiß LED",
@@ -282,20 +285,24 @@ let TRANSLATION_DE_DE = {
 		"time-server": {
 			"h2": "Zeitserver",
 			"label": "Zeitserver",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"timezone": {
 			"h2": "Zeitzone",
 			"label": "POSIX-Zeitzone",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"manual-time": {
 			"h2": "Uhrzeit manuell einstellen",
 			"time": "Zeit",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
+		},
+		"time": {
+			"h2": "Uhrzeit"
 		},
 		"brightness": {
 			"h2": "Helligkeit",
+			"help-time": "Helligkeit je nach Tageszeit.",
 			"mode": "Modus",
 			"automatic": "Automatisch",
 			"manual": "Manuell",
@@ -332,13 +339,13 @@ let TRANSLATION_DE_DE = {
 		"hostname": {
 			"h2": "Hostname",
 			"label": "Hostname",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"weather": {
 			"h2": "Wetter",
 			"api-key": "OpenWeatherMap API-Schlüssel",
 			"city-id": "OpenWeatherMap City-ID",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"wifi": {
 			"h2": "Wi-Fi / WLAN",
@@ -359,13 +366,20 @@ let TRANSLATION_DE_DE = {
 			"mode-after-boot": "10 Minuten nach dem Start",
 			"mode-without-wifi": "Nur ohne Heim-WLAN",
 			"mode-off": "Aus",
-			"ssid": "WLAN-Name (= Hostname)",
-			"password": "Neues Passwort",
+			"ssid": "WLAN-Name",
+			"password": "Passwort",
+			"change-password": "Passwort ändern",
+			"password-help": "Neues WLAN-Passwort für den Access Point der Uhr. " +
+				"Verbundene Geräte werden danach getrennt und müssen sich neu verbinden.",
+			"new-password": "Neues Passwort",
+			"repeat-password": "Passwort wiederholen",
 			"password-invalid": "Das Passwort muss 8 bis 29 Zeichen lang sein.",
+			"password-mismatch": "Die Passwörter stimmen nicht überein.",
+			"cancel": "Abbrechen",
 			"status": "Status",
 			"status-active": "Aktiv, IP {{ip}}, {{count}} Gerät(e) verbunden",
 			"status-inactive": "Inaktiv",
-			"save": "Einstellung speichern"
+			"save": "Speichern"
 		},
 		"restart": {
 			"h2": "Neu starten / Zurücksetzen",
@@ -378,7 +392,7 @@ let TRANSLATION_DE_DE = {
 		"h1": "Smart Home",
 		"mqtt": {
 			"h2": "MQTT",
-			"text": "Die Software der Wortuhr bietet die Möglichkeit der Steuerung über die MQTT-Schnittstelle. Hierbei kann man über sein bestehendes Home-Assistant-Setup die Uhr einbinden, um rudimentäre Funktionen steuern zu können.",
+			"text": "Die Software der WordClock bietet die Möglichkeit der Steuerung über die MQTT-Schnittstelle. Hierbei kann man über sein bestehendes Home-Assistant-Setup die Uhr einbinden, um rudimentäre Funktionen steuern zu können.",
 			"activate": "Aktiviere MQTT",
 			"server": "Serveradresse",
 			"port": "Port",
@@ -386,7 +400,7 @@ let TRANSLATION_DE_DE = {
 			"password": "Passwort",
 			"client-id": "Client-ID",
 			"topic": "Topic",
-			"save": "Einstellungen Speichern",
+			"save": "Speichern",
 			"discovery": "Sende HA Discovery",
 			"status": "Status",
 			"status-not-configured": "Nicht konfiguriert",
@@ -402,7 +416,7 @@ let TRANSLATION_DE_DE = {
 	},
 	"about": {
 		"h1": "Über",
-		"text-general": "Die Software dieser Wortuhr basiert auf der Wortuhr von <a href='https://web.archive.org/web/20180422160812/http://www.ulrichradig.de/home/index.php/projekte/wort-uhr-neu'>Ulrich Radig (Stand 2019)</a> und wird nun <a href='https://github.com/ESPWortuhr/Wortuhr/graphs/contributors'>von der Community</a> weiterentwickelt auf <a href='https://github.com/ESPWortuhr/Wortuhr'>GitHub</a>.",
+		"text-general": "Die Software dieser WordClock basiert auf der Wortuhr von <a href='https://web.archive.org/web/20180422160812/http://www.ulrichradig.de/home/index.php/projekte/wort-uhr-neu'>Ulrich Radig (Stand 2019)</a> und wird nun <a href='https://github.com/ESPWortuhr/Wortuhr/graphs/contributors'>von der Community</a> weiterentwickelt auf <a href='https://github.com/ESPWortuhr/Wortuhr'>GitHub</a>.",
 		"text-update": "Ein Update der Software ist möglich, dazu bitte <a href='update' onmouseover='javascript:event.target.port=81'>auf die Update-Seite wechseln</a>.",
 		"text-license": "Dieses Projekt ist Open-Source-lizenziert unter der <span lang='en'>3-Clause BSD License</span>.",
 		"debug": "Debug-Ausgabe"
