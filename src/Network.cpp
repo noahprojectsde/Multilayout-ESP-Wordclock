@@ -7,6 +7,8 @@
 
 #if defined(ESP8266)
 #include <ESP8266mDNS.h>
+#include <lwip/netif.h>
+#include <lwip/udp.h>
 #elif defined(ESP32)
 #include <ESPmDNS.h>
 #include <esp_netif.h>
@@ -45,10 +47,19 @@ constexpr time_t MIN_VALID_TIME = 1700000000;
 const IPAddress AP_IP(4, 3, 2, 1);
 const IPAddress AP_NETMASK(255, 255, 255, 0);
 constexpr uint8_t DNS_PORT = 53;
+constexpr uint16_t DHCP_SERVER_PORT = 67;
 constexpr uint32_t AP_CHECK_INTERVAL_MS = 1000;
 constexpr uint32_t AP_AFTER_BOOT_MS = AP_AFTER_BOOT_MINUTES * 60UL * 1000UL;
 // Short WiFi hiccups should not open the fallback access point.
 constexpr uint32_t AP_WIFI_LOST_DELAY_MS = 30UL * 1000UL;
+
+// While the station is not connected but has a network configured, the SDK
+// keeps searching for it on every channel. The ESP8266 has a single radio
+// that the access point shares, so clients see the access point but can't
+// finish joining while the radio hops away. The search is therefore held for
+// most of the time and only runs in short windows.
+constexpr uint32_t STA_SEARCH_WINDOW_MS = 15UL * 1000UL;
+constexpr uint32_t STA_SEARCH_HOLD_MS = 2UL * 60UL * 1000UL;
 
 DNSServer dnsServer;
 
@@ -62,6 +73,33 @@ struct {
     uint32_t wifiLostSince = 0;
     bool restartPending = false;
 } ap;
+
+#if defined(ESP8266)
+WiFiEventHandler apClientJoined;
+WiFiEventHandler apClientLeft;
+
+void registerAccessPointLogging() {
+    apClientJoined = WiFi.onSoftAPModeStationConnected(
+        [](const WiFiEventSoftAPModeStationConnected &event) {
+            Serial.printf("Access point: client %02X:%02X:%02X:%02X:%02X:%02X "
+                          "joined\n",
+                          event.mac[0], event.mac[1], event.mac[2],
+                          event.mac[3], event.mac[4], event.mac[5]);
+        });
+    apClientLeft = WiFi.onSoftAPModeStationDisconnected(
+        [](const WiFiEventSoftAPModeStationDisconnected &event) {
+            Serial.printf("Access point: client %02X:%02X:%02X:%02X:%02X:%02X "
+                          "left\n",
+                          event.mac[0], event.mac[1], event.mac[2],
+                          event.mac[3], event.mac[4], event.mac[5]);
+        });
+}
+#endif
+
+struct {
+    bool held = false;
+    uint32_t phaseStart = 0;
+} staSearch;
 
 // Keeps access point changes out of the SDK's flash config while in scope.
 // The ESP32 core has no getter; there the core default (persistent) is
@@ -89,6 +127,83 @@ uint8_t currentStaChannel() {
         return WiFi.channel();
     }
     return 0;
+}
+
+// The core's DHCP server (and our DNS server) listen on 0.0.0.0. Once the
+// station is connected, the DHCP server therefore also answers every DHCP
+// broadcast of the home network: each phone, TV or laptop there takes an
+// address out of the access point's small pool (12 h lease) and the replies
+// end up on the access point. When the pool is used up, access point clients
+// can join but never get an address. Tie both servers to the access point's
+// interface. They are recreated on every access point start, so this runs
+// after each start.
+void bindServersToAccessPoint() {
+#if defined(ESP8266)
+    struct netif *apNetif = nullptr;
+    for (struct netif *n = netif_list; n != nullptr; n = n->next) {
+        if (ip4_addr_get_u32(netif_ip4_addr(n)) == AP_IP.v4()) {
+            apNetif = n;
+            break;
+        }
+    }
+    if (apNetif == nullptr) {
+        Serial.println("Access point interface not found");
+        return;
+    }
+    uint8_t bound = 0;
+    for (struct udp_pcb *pcb = udp_pcbs; pcb != nullptr; pcb = pcb->next) {
+        if (pcb->local_port == DHCP_SERVER_PORT ||
+            pcb->local_port == DNS_PORT) {
+            udp_bind_netif(pcb, apNetif);
+            bound++;
+        }
+    }
+    Serial.printf("DHCP/DNS bound to access point (%u sockets)\n", bound);
+#endif
+}
+
+void holdStationSearch(bool hold) {
+#if defined(ESP8266)
+    if (hold == staSearch.held) {
+        return;
+    }
+    staSearch.held = hold;
+    // Keeps the configured network; only stops/starts connecting to it.
+    WiFi.setAutoReconnect(!hold);
+    if (hold) {
+        wifi_station_disconnect();
+    } else {
+        wifi_station_connect();
+    }
+    Serial.printf("WiFi search %s\n",
+                  hold ? "paused for access point" : "resumed");
+#else
+    (void)hold;
+#endif
+}
+
+void updateStationSearch(uint32_t now) {
+    if (!ap.active || WiFi.SSID().length() == 0) {
+        holdStationSearch(false);
+        staSearch.phaseStart = now;
+        return;
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+        staSearch.phaseStart = now;
+        return;
+    }
+
+    const uint32_t elapsed = now - staSearch.phaseStart;
+    if (staSearch.held) {
+        // Never interrupt a client that is using the access point.
+        if (elapsed >= STA_SEARCH_HOLD_MS && WiFi.softAPgetStationNum() == 0) {
+            holdStationSearch(false);
+            staSearch.phaseStart = now;
+        }
+    } else if (elapsed >= STA_SEARCH_WINDOW_MS) {
+        holdStationSearch(true);
+        staSearch.phaseStart = now;
+    }
 }
 
 void stopAccessPoint() {
@@ -128,6 +243,7 @@ void startAccessPoint() {
     // checks land on our web server and trigger the captive portal.
     dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
     dnsServer.start(DNS_PORT, "*", AP_IP);
+    bindServersToAccessPoint();
 
     ap.active = true;
     ap.channel = channel;
@@ -180,13 +296,16 @@ void updateAccessPoint() {
     const bool wanted = accessPointWanted(now);
     if (!wanted) {
         stopAccessPoint();
+        updateStationSearch(now);
         return;
     }
 
     if (!ap.active) {
         startAccessPoint();
+        updateStationSearch(now);
         return;
     }
+    updateStationSearch(now);
 
     // The router switched channels (auto channel, reboot): the SDK moves the
     // radio with the station, so restart the access point on the new channel
@@ -383,6 +502,9 @@ void Network::setup(const char *hostname) {
     WiFi.setSleep(false);
 #endif
     WiFi.setAutoReconnect(true);
+#if defined(ESP8266)
+    registerAccessPointLogging();
+#endif
 
     Network::info();
 }
