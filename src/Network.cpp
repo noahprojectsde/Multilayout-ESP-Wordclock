@@ -175,8 +175,8 @@ void holdStationSearch(bool hold) {
     } else {
         wifi_station_connect();
     }
-    Serial.printf("WiFi search %s\n", hold ? "paused for access point"
-                                           : "resumed");
+    Serial.printf("WiFi search %s\n",
+                  hold ? "paused for access point" : "resumed");
 #else
     (void)hold;
 #endif
@@ -196,8 +196,7 @@ void updateStationSearch(uint32_t now) {
     const uint32_t elapsed = now - staSearch.phaseStart;
     if (staSearch.held) {
         // Never interrupt a client that is using the access point.
-        if (elapsed >= STA_SEARCH_HOLD_MS &&
-            WiFi.softAPgetStationNum() == 0) {
+        if (elapsed >= STA_SEARCH_HOLD_MS && WiFi.softAPgetStationNum() == 0) {
             holdStationSearch(false);
             staSearch.phaseStart = now;
         }
