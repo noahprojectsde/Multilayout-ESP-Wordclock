@@ -76,12 +76,24 @@ inline void hsbToHex(const HsbColor &c, char (&out)[8]) {
                 t = v * (1.f - c.S * (1.f - f));
     float r, g, b;
     switch (sector) {
-    case 0: r = v, g = t, b = p; break;
-    case 1: r = q, g = v, b = p; break;
-    case 2: r = p, g = v, b = t; break;
-    case 3: r = p, g = q, b = v; break;
-    case 4: r = t, g = p, b = v; break;
-    default: r = v, g = p, b = q; break;
+    case 0:
+        r = v, g = t, b = p;
+        break;
+    case 1:
+        r = q, g = v, b = p;
+        break;
+    case 2:
+        r = p, g = v, b = t;
+        break;
+    case 3:
+        r = p, g = q, b = v;
+        break;
+    case 4:
+        r = t, g = p, b = v;
+        break;
+    default:
+        r = v, g = p, b = q;
+        break;
     }
     snprintf(out, sizeof(out), "#%02x%02x%02x",
              static_cast<unsigned>(lroundf(r * 255.f)),
@@ -92,8 +104,8 @@ inline void hsbToHex(const HsbColor &c, char (&out)[8]) {
 inline size_t colorPayload(uint8_t command, const HsbColor &c,
                            uint8_t effectBri, uint8_t effectSpeed,
                            char (&out)[22]) {
-    return snprintf(out, sizeof(out), "%03u000%03ld%03ld%03ld%03u%03u",
-                    command, lroundf(c.H * 360.f), lroundf(c.S * 100.f),
+    return snprintf(out, sizeof(out), "%03u000%03ld%03ld%03ld%03u%03u", command,
+                    lroundf(c.H * 360.f), lroundf(c.S * 100.f),
                     lroundf(c.B * 100.f), effectBri, effectSpeed);
 }
 
@@ -144,7 +156,8 @@ inline Cmd parseCmd(const char *name) {
 
 inline uint32_t backoffMs(uint8_t failures) {
     constexpr uint32_t start = 15000, cap = 600000;
-    return failures >= 6 ? cap : (start << failures < cap ? start << failures : cap);
+    return failures >= 6 ? cap
+                         : (start << failures < cap ? start << failures : cap);
 }
 
 } // namespace remote

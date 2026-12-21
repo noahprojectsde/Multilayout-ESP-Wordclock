@@ -59,13 +59,13 @@ RTC_Type RTC;
 #include "I2CBus.h"
 #include "Led.h"
 #include "Mqtt.h"
-#include "Remote/Remote.h"
 #include "Network.h"
 #include "PortalSettings.h"
+#include "Remote/Remote.h"
+#include "Remote/RemoteLogic.h"
 #include "Render/ColorStage.h"
 #include "Render/RenderPipeline.h"
 #include "WifiHelper.h"
-#include "Remote/RemoteLogic.h"
 
 SecondsFrame *secondsFrame;
 Led led;

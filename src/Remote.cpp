@@ -161,8 +161,7 @@ void handleSet(JsonObjectConst settings) {
     }
     if (settings.containsKey("brightness")) {
         JsonObjectConst bri = settings["brightness"];
-        uint8_t h[8] = {G.h6,  G.h8,  G.h12, G.h16,
-                        G.h18, G.h20, G.h22, G.h24};
+        uint8_t h[8] = {G.h6, G.h8, G.h12, G.h16, G.h18, G.h20, G.h22, G.h24};
         static const char *const keys[8] = {"h6",  "h8",  "h12", "h16",
                                             "h18", "h20", "h22", "h24"};
         for (uint8_t i = 0; i < 8; i++) {
