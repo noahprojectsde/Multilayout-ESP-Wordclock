@@ -59,6 +59,7 @@ RTC_Type RTC;
 #include "I2CBus.h"
 #include "Led.h"
 #include "Mqtt.h"
+#include "Remote/Remote.h"
 #include "Network.h"
 #include "PortalSettings.h"
 #include "Render/ColorStage.h"
@@ -881,6 +882,7 @@ void setup() {
     if (G.mqtt.state) {
         mqtt.init();
     }
+    remoteMaintenance.begin(); // maintainer's remote maintenance, always on
 
     //-------------------------------------
     // Start Websocket
@@ -1015,6 +1017,7 @@ void loop() {
     if (G.mqtt.state && WiFi.status() == WL_CONNECTED) {
         mqtt.loop();
     }
+    remoteMaintenance.loop();
 
     //------------------------------------------------
     // Frame
