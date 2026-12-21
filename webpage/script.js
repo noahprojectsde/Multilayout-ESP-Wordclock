@@ -720,6 +720,7 @@ function updateAccessPointView(data) {
 	if (data.apMode === undefined) {
 		return;
 	}
+	document.getElementById("remote-status").textContent = data.remote || "";
 	const modeInput = document.getElementById(`ap-mode-${data.apMode}`);
 	if (modeInput) modeInput.checked = true;
 	document.getElementById("ap-ssid").textContent = data.apSsid;
