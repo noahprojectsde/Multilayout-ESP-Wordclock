@@ -42,13 +42,15 @@ constexpr time_t VALID_TIME = 1700000000; // before that, TLS dates fail
 constexpr uint16_t MQTT_BUFFER = 768;     // fits info and an ota command
 constexpr uint8_t QUEUE_SIZE = 3;
 
-BearSSL::WiFiClientSecure tls;
+// Created in begin(): the TLS client allocates its BearSSL stack (~6 KB) in
+// its constructor, which a clock without a CA should not pay for.
+BearSSL::WiFiClientSecure *tls = nullptr;
 BearSSL::X509List *trustAnchor = nullptr;
-PubSubClient mqtt(tls);
+PubSubClient *mqtt = nullptr;
 
 char id[12];
 const char *state = "aus";
-int8_t mfln = -1; // -1 not probed yet, 0 no, 1 yes
+bool mflnConfirmed = false;
 uint8_t failures = 0;
 uint32_t nextAttempt = 0;
 uint32_t lastInfo = 0;
@@ -79,7 +81,7 @@ void publishEvent(const char *type, const char *result,
     serializeJson(doc, buf);
     char t[40];
     topic(t, "event");
-    mqtt.publish(t, buf);
+    mqtt->publish(t, buf);
 }
 
 void publishInfo() {
@@ -90,6 +92,7 @@ void publishInfo() {
     doc["rssi"] = WiFi.RSSI();
     doc["uptime"] = millis() / 1000;
     doc["heap"] = ESP.getFreeHeap();
+    doc["maxblock"] = ESP.getMaxFreeBlockSize();
     JsonObject settings = doc.createNestedObject("settings");
     char hex[8];
     remote::hsbToHex(G.color[Foreground], hex);
@@ -109,7 +112,7 @@ void publishInfo() {
     const size_t len = serializeJson(doc, buf);
     char t[40];
     topic(t, "info");
-    mqtt.publish(t, reinterpret_cast<const uint8_t *>(buf), len, true);
+    mqtt->publish(t, reinterpret_cast<const uint8_t *>(buf), len, true);
     lastInfo = millis();
 }
 
@@ -121,11 +124,15 @@ void scheduleRetry(const char *why) {
     }
 }
 
-// Mirrors the colour modes parseColor() accepts; idle shows the word clock.
+// The modes whose WebSocket command takes a colour (see webSocketEvent);
+// anything else, idle included, shows the word clock.
 uint8_t colorCommand() {
     switch (G.prog) {
     case COMMAND_MODE_DIGITAL_CLOCK:
     case COMMAND_MODE_COLOR:
+    case COMMAND_MODE_SECONDS:
+    case COMMAND_MODE_SCROLLINGTEXT:
+    case COMMAND_MODE_SYMBOL:
         return G.prog;
     default:
         return COMMAND_MODE_WORD_CLOCK;
@@ -249,7 +256,6 @@ void callback(char *, byte *payload, unsigned int length) {
         break;
     case remote::Cmd::Reboot:
         publishEvent("reboot", "ok");
-        mqtt.loop();
         delay(500);
         ESP.restart();
         break;
@@ -279,9 +285,9 @@ void onConnected() {
     state = "verbunden";
     char t[40];
     topic(t, "state");
-    mqtt.publish(t, "online", true);
+    mqtt->publish(t, "online", true);
     topic(t, "cmd");
-    mqtt.subscribe(t, 1);
+    mqtt->subscribe(t, 1);
     publishInfo();
     if (otaError.length()) {
         publishEvent("ota", "error", otaError.c_str());
@@ -291,7 +297,11 @@ void onConnected() {
 
 void provision() {
     provisionNext = false;
-    if (!mqtt.connect(id, PROVISION_USER, PROVISION_PASSWORD)) {
+    // Own client id: a shared one would let anyone with the public provision
+    // login kick the clock's session.
+    char clientId[16];
+    snprintf(clientId, sizeof(clientId), "p-%s", id);
+    if (!mqtt->connect(clientId, PROVISION_USER, PROVISION_PASSWORD)) {
         scheduleRetry("Anmeldung fehlgeschlagen");
         return;
     }
@@ -303,20 +313,23 @@ void provision() {
     serializeJson(doc, buf);
     char t[40];
     snprintf(t, sizeof(t), "wcf/provision/%s", id);
-    mqtt.publish(t, buf);
-    mqtt.loop();
-    mqtt.disconnect();
+    mqtt->publish(t, buf);
+    mqtt->loop();
+    mqtt->disconnect();
     state = "angemeldet, warte auf Zugang";
     nextAttempt = millis() + 3000;
 }
 
 void attempt() {
-    if (mfln < 0) {
-        mfln = tls.probeMaxFragmentLength(HOST, PORT, 512) ? 1 : 0;
+    // The broker negotiates MFLN; a failed probe is a connection problem, and
+    // 16 KB records without it would not fit next to the clock's own RAM use.
+    if (!mflnConfirmed && !tls->probeMaxFragmentLength(HOST, PORT, 512)) {
+        scheduleRetry("nicht erreichbar");
+        return;
     }
-    // Without MFLN the server may send full 16 KB records.
-    tls.setBufferSizes(mfln ? 512 : 16384, 512);
-    tls.setX509Time(time(nullptr));
+    mflnConfirmed = true;
+    tls->setBufferSizes(512, 512);
+    tls->setX509Time(time(nullptr));
 
     if (provisionNext) {
         provision();
@@ -324,11 +337,11 @@ void attempt() {
     }
     char will[40];
     topic(will, "state");
-    if (mqtt.connect(id, id, G.remote.password, will, 1, true, "offline")) {
+    if (mqtt->connect(id, id, G.remote.password, will, 1, true, "offline")) {
         onConnected();
         return;
     }
-    const int rc = mqtt.state();
+    const int rc = mqtt->state();
     if (rc == MQTT_CONNECT_BAD_CREDENTIALS || rc == MQTT_CONNECT_UNAUTHORIZED) {
         // Unknown or not yet approved: (re)announce, first time right away.
         provisionNext = true;
@@ -345,9 +358,21 @@ void attempt() {
 
 void runOta() {
     otaPending = false;
-    mqtt.disconnect();
-    tls.stop(); // frees the MQTT TLS buffers for the download
+    char t[40];
+    topic(t, "state");
+    mqtt->publish(t, "offline", true); // a clean disconnect sends no will
+    mqtt->disconnect();
+    tls->stop(); // frees the MQTT TLS buffers for the download
     state = "Update läuft";
+    nextAttempt = millis();
+
+    // 16 KB RX buffer plus BearSSL and the updater's 4 KB need one large block.
+    const uint32_t block = ESP.getMaxFreeBlockSize();
+    if (block < 22000) {
+        otaError = "heap " + String(block);
+        otaUrl = "";
+        return;
+    }
 
     BearSSL::WiFiClientSecure download;
     // Integrity comes from the MD5 sent over the authenticated MQTT channel.
@@ -377,7 +402,6 @@ void runOta() {
         http.end();
     }
     otaUrl = "";
-    nextAttempt = millis();
 }
 
 } // namespace
@@ -390,10 +414,14 @@ void Remote::begin() {
     }
     String pem = FPSTR(REMOTE_CA_PEM);
     trustAnchor = new BearSSL::X509List(pem.c_str());
-    tls.setTrustAnchors(trustAnchor);
-    mqtt.setServer(HOST, PORT);
-    mqtt.setBufferSize(MQTT_BUFFER);
-    mqtt.setCallback(callback);
+    tls = new BearSSL::WiFiClientSecure();
+    tls->setTrustAnchors(trustAnchor);
+    tls->setTimeout(5000); // connecting blocks the clock's loop
+    mqtt = new PubSubClient(*tls);
+    mqtt->setSocketTimeout(5);
+    mqtt->setServer(HOST, PORT);
+    mqtt->setBufferSize(MQTT_BUFFER);
+    mqtt->setCallback(callback);
     state = "getrennt";
 }
 
@@ -405,8 +433,8 @@ void Remote::loop() {
         runOta();
         return;
     }
-    if (mqtt.connected()) {
-        mqtt.loop();
+    if (mqtt->connected()) {
+        mqtt->loop();
         drainQueue();
         if (millis() - lastInfo > INFO_INTERVAL_MS) {
             publishInfo();
@@ -423,7 +451,7 @@ void Remote::loop() {
     attempt();
 }
 
-bool Remote::connected() const { return mqtt.connected(); }
+bool Remote::connected() const { return mqtt && mqtt->connected(); }
 
 const char *Remote::status() const { return state; }
 
