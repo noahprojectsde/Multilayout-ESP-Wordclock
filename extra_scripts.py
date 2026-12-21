@@ -18,6 +18,10 @@ def build_version_h(target, source, env):
         h.write('// Automatically generated -- do not modify\n')
         h.write('// Modify `package.json` instead.\n\n')
         h.write('#define VERSION "' + version + '"\n')
+        # Remote maintenance compares this with the release tag, so a release
+        # build reports the tag and anything else is visibly not a release.
+        release = os.environ.get("FW_RELEASE_TAG") or ("dev-" + version)
+        h.write('#define FW_RELEASE "' + release + '"\n')
 
     return None
 
@@ -42,7 +46,7 @@ env.Command(
 
 env.Command(
     target="include/version.gen.h",
-    source=package_json,
+    source=[package_json, env.Value(os.environ.get("FW_RELEASE_TAG", ""))],
     action=build_version_h
 )
 
