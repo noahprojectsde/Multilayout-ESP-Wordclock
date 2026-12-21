@@ -12,14 +12,15 @@
 namespace remote {
 
 constexpr uint16_t REMOTE_SETTINGS_MAGIC = 0x5EC1;
-constexpr size_t PASSWORD_LENGTH = 32;
+// 96 bit; G has 35 bytes left before the power cycle counter.
+constexpr size_t PASSWORD_LENGTH = 24;
 
 inline void deviceId(uint32_t chipId, char (&out)[12]) {
     snprintf(out, sizeof(out), "wc-%06lx",
              static_cast<unsigned long>(chipId & 0xffffffffu));
 }
 
-inline void makePassword(uint32_t (*rng)(), char (&out)[33]) {
+inline void makePassword(uint32_t (*rng)(), char (&out)[PASSWORD_LENGTH + 1]) {
     static const char digits[] = "0123456789abcdef";
     for (size_t i = 0; i < PASSWORD_LENGTH; i += 8) {
         uint32_t r = rng();

@@ -64,6 +64,7 @@ RTC_Type RTC;
 #include "Render/ColorStage.h"
 #include "Render/RenderPipeline.h"
 #include "WifiHelper.h"
+#include "Remote/RemoteLogic.h"
 
 SecondsFrame *secondsFrame;
 Led led;
@@ -85,6 +86,7 @@ void ensureWhiteType();
 void ensureMinuteLedCount();
 void ensureWeatherData();
 void ensureAccessPointSettings();
+void ensureRemoteSettings();
 void applyAccessPointSettings();
 
 LedStripInterface *activeLedStrip = nullptr;
@@ -115,7 +117,9 @@ constexpr uint8_t MAX_HARDWARE_PIN = 39;
 #endif
 } // namespace
 
-static_assert(sizeof(G) < EEPROM_SIZE,
+// eeprom::write() stores G byte for byte; past the size it is silently lost,
+// and the last byte belongs to the power cycle counter.
+static_assert(sizeof(G) <= POWER_CYCLE_COUNT_ADDRESS,
               "Configuration data is too large for reserved EEPROM storage");
 
 uint16_t powerCycleCount = 0; // Variable to store power cycle count
@@ -304,6 +308,26 @@ void ensureAccessPointSettings() {
 
     Serial.println("Access point settings missing in EEPROM, using defaults");
     setDefaultAccessPointSettings();
+    eeprom::write();
+}
+
+static uint32_t hardwareRandom() {
+#ifdef ESP8266
+    return RANDOM_REG32;
+#else
+    return esp_random();
+#endif
+}
+
+void ensureRemoteSettings() {
+    if (G.remote.magic == remote::REMOTE_SETTINGS_MAGIC &&
+        remote::passwordValid(G.remote.password, sizeof(G.remote.password))) {
+        return;
+    }
+
+    Serial.println("Remote maintenance password missing, generating one");
+    remote::makePassword(hardwareRandom, G.remote.password);
+    G.remote.magic = remote::REMOTE_SETTINGS_MAGIC;
     eeprom::write();
 }
 
@@ -569,6 +593,7 @@ void setup() {
     ensureWhiteType();
     ensureMinuteLedCount();
     ensureAccessPointSettings();
+    ensureRemoteSettings();
 
     //-------------------------------------
 

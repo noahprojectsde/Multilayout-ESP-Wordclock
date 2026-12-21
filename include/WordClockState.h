@@ -248,6 +248,12 @@ struct AccessPointSettings {
     char password[PAYLOAD_LENGTH];
 };
 
+// Remote maintenance login, generated once per clock (see ensureRemoteSettings).
+struct RemoteSettings {
+    uint16_t magic;
+    char password[25]; // remote::PASSWORD_LENGTH + 1
+};
+
 struct GLOBAL {
     uint16_t sernr;
     uint16_t prog;
@@ -311,6 +317,7 @@ struct GLOBAL {
     uint8_t fireSparking;
     uint8_t minuteLedCount;
     AccessPointSettings accessPoint;
+    RemoteSettings remote; // keep last: appended fields survive old EEPROM
 };
 extern GLOBAL G;
 

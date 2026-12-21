@@ -29,17 +29,17 @@ int main() {
     remote::deviceId(0x1, id);
     check(eq(id, "wc-000001"), "deviceId zero-pads to six digits");
 
-    char pw[33];
+    char pw[25];
     remote::makePassword(countingRng, pw);
-    check(strlen(pw) == 32, "password has 32 characters");
-    check(strspn(pw, "0123456789abcdef") == 32, "password is lowercase hex");
+    check(strlen(pw) == 24, "password has 24 characters");
+    check(strspn(pw, "0123456789abcdef") == 24, "password is lowercase hex");
     check(remote::passwordValid(pw, sizeof(pw)), "generated password valid");
     check(!remote::passwordValid("abc", 4), "short password invalid");
-    char bad[33];
-    memset(bad, 'G', 32);
-    bad[32] = 0;
+    char bad[25];
+    memset(bad, 'G', 24);
+    bad[24] = 0;
     check(!remote::passwordValid(bad, sizeof(bad)), "non-hex password invalid");
-    char unterminated[33];
+    char unterminated[25];
     memset(unterminated, 'a', sizeof(unterminated));
     check(!remote::passwordValid(unterminated, sizeof(unterminated)),
           "unterminated password invalid");
