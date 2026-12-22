@@ -57,6 +57,15 @@ Details: [Installation](docs/Installation.md)
 
 Details: [Einrichtung](docs/Einrichtung.md)
 
+## Fernwartung
+
+Die Uhren verschenke ich und warte sie aus der Ferne. Dafür baut jede Uhr ab Werk eine verschlüsselte MQTT-Verbindung zu `mqtt.noahprojects.de:8883` auf (eigene CA, fest in der Firmware). Beim ersten Kontakt meldet sie sich mit einer Geräte-ID (`wc-` + Chip-ID) und einem zufälligen Passwort an, das nur im EEPROM der Uhr liegt.
+
+- Die Uhr sendet: Firmware-Version, IP, WLAN-Name, Signalstärke, Laufzeit, freien RAM, Farbe, Helligkeit nach Tageszeit, Modus des eigenen Access Points.
+- Ich kann: Farbe, Helligkeit und Access-Point-Modus setzen, neu starten, ein Firmware-Update aus den Releases dieses Repos auslösen und die Uhr zum Finden dreimal weiß blinken lassen.
+- Status steht in der Weboberfläche unter *Einstellungen → Eigener Access Point*.
+- Home Assistant über MQTT ist davon getrennt und bleibt unverändert.
+
 ## Dokumentation
 
 | Seite | Inhalt |

@@ -379,6 +379,7 @@ let TRANSLATION_DE_DE = {
 			"status": "Status",
 			"status-active": "Aktiv, IP {{ip}}, {{count}} Gerät(e) verbunden",
 			"status-inactive": "Inaktiv",
+			"remote": "Fernwartung (noahprojects)",
 			"save": "Speichern"
 		},
 		"restart": {

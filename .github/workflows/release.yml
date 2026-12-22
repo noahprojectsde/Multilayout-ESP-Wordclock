@@ -50,6 +50,8 @@ jobs:
           pip install --upgrade platformio
 
       - name: Build ESP8266
+        env:
+          FW_RELEASE_TAG: ${{ env.TAG }}
         run: pio run -e ESP8266
 
       - name: Attach firmware to release

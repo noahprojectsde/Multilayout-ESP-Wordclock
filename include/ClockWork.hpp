@@ -1680,6 +1680,7 @@ void ClockWork::loop(struct tm &tm) {
         config["apActive"] = network.accessPointActive();
         config["apClients"] = network.accessPointClients();
         config["apIp"] = network.accessPointIP();
+        config["remote"] = remoteMaintenance.status();
 
         sendJsonToClient(G.client_nr, config);
         break;
