@@ -11,6 +11,7 @@ Remote remoteMaintenance;
 
 void Remote::begin() {}
 void Remote::loop() {}
+void Remote::runPendingUpdate() {}
 bool Remote::connected() const { return false; }
 const char *Remote::status() const { return "nicht verfügbar"; }
 
@@ -26,6 +27,8 @@ const char *Remote::status() const { return "nicht verfügbar"; }
 #include <PubSubClient.h>
 #include <Updater.h>
 #include <WiFiClientSecureBearSSL.h>
+#include <cstddef>
+#include <memory>
 #include <time.h>
 
 extern Led led;
@@ -64,6 +67,47 @@ bool otaPending = false;
 String otaUrl;
 char otaMd5[33];
 String otaError;
+
+// The clock's normal operation leaves only a few KB of heap, far too little
+// for a TLS download. An update therefore restarts the clock and runs at the
+// very start of setup(), before the clock allocates its working memory. The
+// request lives in RTC memory: it survives the restart but not a power loss,
+// and it is cleared before the download starts, so a failed or interrupted
+// update can only ever lead to a normal boot of the old firmware.
+struct OtaRtc {
+    uint32_t magic;
+    uint32_t pending;
+    char md5[36];
+    char error[28];
+    char url[160];
+    uint32_t crc;
+};
+constexpr uint32_t OTA_RTC_MAGIC = 0x57434f31;
+// The first 128 bytes of RTC user memory carry the bootloader's command to
+// install a new firmware (see Esp.cpp), so the request lives behind them.
+constexpr uint32_t OTA_RTC_OFFSET = 32;
+
+uint32_t otaCrc(const OtaRtc &r) {
+    const uint8_t *b = reinterpret_cast<const uint8_t *>(&r);
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < offsetof(OtaRtc, crc); i++) {
+        h = (h ^ b[i]) * 16777619u;
+    }
+    return h;
+}
+
+bool otaRtcRead(OtaRtc &r) {
+    return ESP.rtcUserMemoryRead(OTA_RTC_OFFSET,
+                                 reinterpret_cast<uint32_t *>(&r), sizeof(r)) &&
+           r.magic == OTA_RTC_MAGIC && r.crc == otaCrc(r);
+}
+
+void otaRtcWrite(OtaRtc &r) {
+    r.magic = OTA_RTC_MAGIC;
+    r.crc = otaCrc(r);
+    ESP.rtcUserMemoryWrite(OTA_RTC_OFFSET, reinterpret_cast<uint32_t *>(&r),
+                           sizeof(r));
+}
 
 void topic(char (&out)[40], const char *suffix) {
     snprintf(out, sizeof(out), "wcf/%s/%s", id, suffix);
@@ -265,7 +309,8 @@ void callback(char *, byte *payload, unsigned int length) {
     case remote::Cmd::Ota: {
         const char *url = doc["url"];
         const char *md5 = doc["md5"];
-        if (!url || strncmp(url, "https://", 8) != 0 || !isMd5(md5)) {
+        if (!url || strncmp(url, "https://", 8) != 0 || !isMd5(md5) ||
+            strlen(url) >= sizeof(OtaRtc::url)) {
             publishEvent("ota", "error", "arguments");
             break;
         }
@@ -356,58 +401,157 @@ void attempt() {
     scheduleRetry("nicht erreichbar");
 }
 
+// Hands the update over to the restarted clock (see OtaRtc).
 void runOta() {
     otaPending = false;
+    OtaRtc r;
+    memset(&r, 0, sizeof(r));
+    strlcpy(r.url, otaUrl.c_str(), sizeof(r.url));
+    strlcpy(r.md5, otaMd5, sizeof(r.md5));
+    r.pending = 1;
+    otaRtcWrite(r);
     char t[40];
     topic(t, "state");
     mqtt->publish(t, "offline", true); // a clean disconnect sends no will
+    mqtt->loop();
     mqtt->disconnect();
-    tls->stop(); // frees the MQTT TLS buffers for the download
-    state = "Update läuft";
-    nextAttempt = millis();
+    delay(200);
+    ESP.restart();
+}
 
-    // 16 KB RX buffer plus BearSSL and the updater's 4 KB need one large block.
-    const uint32_t block = ESP.getMaxFreeBlockSize();
-    if (block < 22000) {
-        otaError = "heap " + String(block);
-        otaUrl = "";
-        return;
+constexpr uint16_t CHUNK = 2048;
+
+// One ranged GET into buf. Returns the HTTP code; on 206 `got` is the number of
+// bytes read and `total` the size of the whole file, on a redirect `location`
+// is set. A 16 KB TLS record would not fit into the clock's memory (the server
+// does not negotiate smaller ones), but a server cannot send a record larger
+// than the data of a 2 KB range.
+int rangeGet(HTTPClient &http, BearSSL::WiFiClientSecure &tls,
+             const String &url, uint32_t from, uint8_t *buf, String &location,
+             uint32_t &total, uint32_t &got) {
+    if (!http.begin(tls, url)) {
+        return -100;
     }
-
-    BearSSL::WiFiClientSecure download;
-    // Integrity comes from the MD5 sent over the authenticated MQTT channel.
-    download.setInsecure();
-    download.setBufferSizes(16384, 512); // GitHub does not negotiate MFLN
-    HTTPClient http;
-    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-    if (!http.begin(download, otaUrl)) {
-        otaError = "begin";
-    } else {
-        const int code = http.GET();
-        const int size = http.getSize();
-        if (code != HTTP_CODE_OK || size <= 0) {
-            otaError = "http " + String(code);
-        } else if (!Update.begin(size)) {
-            otaError = Update.getErrorString();
-        } else {
-            Update.setMD5(otaMd5);
-            const size_t written = Update.writeStream(*http.getStreamPtr());
-            if (written == static_cast<size_t>(size) && Update.end()) {
-                http.end();
-                ESP.restart();
-            }
-            otaError = Update.getErrorString();
-            Update.end(true);
+    http.addHeader("Range",
+                   "bytes=" + String(from) + "-" + String(from + CHUNK - 1));
+    static const char *keys[] = {"Location", "Content-Range"};
+    http.collectHeaders(keys, 2);
+    const int code = http.GET();
+    if (code == 301 || code == 302 || code == 303 || code == 307 ||
+        code == 308) {
+        location = http.header("Location");
+    } else if (code == HTTP_CODE_PARTIAL_CONTENT) {
+        const String range = http.header("Content-Range");
+        total = range.substring(range.lastIndexOf('/') + 1).toInt();
+        const int len = http.getSize();
+        got = 0;
+        if (len <= 0 || len > CHUNK) {
+            http.end();
+            return -101;
         }
-        http.end();
+        got = http.getStream().readBytes(buf, len);
+        if (got != static_cast<uint32_t>(len)) {
+            http.end();
+            return -102;
+        }
     }
-    otaUrl = "";
+    http.end(); // keeps the connection for the next range if the server allows
+    return code;
+}
+
+// Runs in the clean boot: WiFi from the stored credentials, then the download.
+// Returns the reason it failed; success restarts into the new firmware.
+String downloadFirmware(const char *startUrl, const char *md5) {
+    WiFi.persistent(false);
+    WiFi.mode(WIFI_STA);
+    WiFi.begin();
+    for (uint8_t i = 0; i < 60 && WiFi.status() != WL_CONNECTED; i++) {
+        delay(500);
+    }
+    if (WiFi.status() != WL_CONNECTED) {
+        return "wifi";
+    }
+    const uint32_t block = ESP.getMaxFreeBlockSize();
+    if (block < 14000) {
+        return "heap " + String(block);
+    }
+    BearSSL::WiFiClientSecure tls;
+    // Integrity comes from the MD5 sent over the authenticated MQTT channel.
+    tls.setInsecure();
+    tls.setBufferSizes(6144, 512);
+    HTTPClient http;
+    http.setTimeout(15000);
+    std::unique_ptr<uint8_t[]> buf(new uint8_t[CHUNK]);
+    String url = startUrl, location;
+    uint32_t total = 0, got = 0;
+    int code = 0;
+    // Follow the redirects by hand: the final (signed) URL is then used for all
+    // ranges without asking the first host again.
+    for (uint8_t hop = 0; hop < 4; hop++) {
+        code = rangeGet(http, tls, url, 0, buf.get(), location, total, got);
+        if (code < 300 || code >= 400) {
+            break;
+        }
+        tls.stop();
+        if (location.startsWith("/")) { // relative: same host
+            location = url.substring(0, url.indexOf('/', 8)) + location;
+        }
+        url = location;
+    }
+    if (code != HTTP_CODE_PARTIAL_CONTENT || total == 0) {
+        return "http " + String(code) + " s" + String(tls.getLastSSLError()) +
+               " b" + String(block);
+    }
+    if (!Update.begin(total)) {
+        return Update.getErrorString();
+    }
+    Update.setMD5(md5);
+    uint32_t offset = 0;
+    uint8_t tries = 0;
+    while (true) {
+        if (Update.write(buf.get(), got) != got) {
+            Update.end(true);
+            return Update.getErrorString();
+        }
+        offset += got;
+        if (offset >= total) {
+            break;
+        }
+        // A failed range is asked for again on a fresh connection.
+        while (true) {
+            code = rangeGet(http, tls, url, offset, buf.get(), location, total,
+                            got);
+            if (code == HTTP_CODE_PARTIAL_CONTENT) {
+                tries = 0;
+                break;
+            }
+            tls.stop();
+            if (++tries >= 4) {
+                Update.end(true);
+                return "range " + String(code) + " @" + String(offset);
+            }
+        }
+    }
+    if (!Update.end()) {
+        return Update.getErrorString();
+    }
+    OtaRtc none;
+    memset(&none, 0, sizeof(none));
+    otaRtcWrite(none);
+    ESP.restart();
+    return "";
 }
 
 } // namespace
 
 void Remote::begin() {
     remote::deviceId(ESP.getChipId(), id);
+    OtaRtc r;
+    if (otaRtcRead(r) && r.error[0]) {
+        otaError = r.error; // reported once the broker connection is up
+    }
+    memset(&r, 0, sizeof(r));
+    otaRtcWrite(r);
     if (strlen_P(REMOTE_CA_PEM) == 0) {
         state = "keine CA";
         return;
@@ -423,6 +567,27 @@ void Remote::begin() {
     mqtt->setBufferSize(MQTT_BUFFER);
     mqtt->setCallback(callback);
     state = "getrennt";
+}
+
+void Remote::runPendingUpdate() {
+    OtaRtc r;
+    if (!otaRtcRead(r) || !r.pending) {
+        return;
+    }
+    r.url[sizeof(r.url) - 1] = 0;
+    r.md5[sizeof(r.md5) - 1] = 0;
+    char url[sizeof(r.url)];
+    char md5[sizeof(r.md5)];
+    strlcpy(url, r.url, sizeof(url));
+    strlcpy(md5, r.md5, sizeof(md5));
+    // Cleared first: whatever goes wrong, the next boot is a normal one.
+    r.pending = 0;
+    strlcpy(r.error, "interrupted", sizeof(r.error));
+    otaRtcWrite(r);
+    const String err = downloadFirmware(url, md5);
+    strlcpy(r.error, err.c_str(), sizeof(r.error));
+    otaRtcWrite(r);
+    ESP.restart();
 }
 
 void Remote::loop() {
