@@ -31,5 +31,9 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install --upgrade platformio
+    - name: Run tests
+      run: |
+        sh test/release_version_test.sh
+        sh test/run.sh
     - name: Run PlatformIO
       run: pio run

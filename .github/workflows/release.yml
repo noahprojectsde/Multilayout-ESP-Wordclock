@@ -1,8 +1,18 @@
 name: Release Firmware
 
-# Builds the ESP8266 firmware for a published release and attaches it as
-# wordclock-esp8266.bin. The browser installer picks up that asset.
+# Builds the ESP8266 firmware and publishes it as wordclock-esp8266.bin.
+#
+# New version: change FIRMWARE_VERSION (vX.Y.Z-wcN) and get it onto main. The
+# release is created here with all files in one go. To switch that off, delete
+# the "push" trigger below (or disable this workflow in the Actions tab).
+# A release published by hand is still built and gets the files attached.
+#
+# The newest release is also copied to the branch firmware-dist, which the
+# browser installer reads directly.
 on:
+  push:
+    branches: [main]
+    paths: [FIRMWARE_VERSION]
   release:
     types: [published]
   workflow_dispatch:
@@ -14,27 +24,53 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.event.release.tag_name || github.event.inputs.tag || 'main' }}
+  cancel-in-progress: false
+
 jobs:
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
+      EVENT_TAG: ${{ github.event.release.tag_name || github.event.inputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          # empty on push: the pushed commit
+          ref: ${{ env.EVENT_TAG }}
+
+      # Sets TAG for all later steps, and SKIP if a push brings no new version.
+      - name: Find the version to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            echo "TAG=$EVENT_TAG" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref | sub("refs/tags/"; "")' > tags.txt
+          sh tools/release_version.sh < tags.txt > decision.txt
+          cat decision.txt
+          if grep -qx 'release=true' decision.txt; then
+            echo "TAG=$(sed -n 's/^version=//p' decision.txt)" >> "$GITHUB_ENV"
+          else
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
 
       - uses: actions/setup-python@v7
+        if: env.SKIP != 'true'
         with:
           python-version: "3.x"
 
       - uses: actions/setup-node@v7
+        if: env.SKIP != 'true'
         with:
           node-version: "22"
           cache: npm
 
       - name: Cache PlatformIO
+        if: env.SKIP != 'true'
         uses: actions/cache@v6
         with:
           path: |
@@ -44,17 +80,26 @@ jobs:
           key: pio-${{ runner.os }}-ESP8266-${{ hashFiles('platformio.ini') }}
           restore-keys: pio-${{ runner.os }}-ESP8266-
 
+      - name: Run tests
+        if: env.SKIP != 'true' && github.event_name == 'push'
+        run: |
+          sh test/release_version_test.sh
+          sh test/run.sh
+
       - name: Install PlatformIO
+        if: env.SKIP != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade platformio
 
       - name: Build ESP8266
+        if: env.SKIP != 'true'
         env:
           FW_RELEASE_TAG: ${{ env.TAG }}
         run: pio run -e ESP8266
 
-      - name: Attach firmware to release
+      - name: Publish firmware
+        if: env.SKIP != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -62,7 +107,33 @@ jobs:
           cp .pio/build/ESP8266/firmware.bin dist/wordclock-esp8266.bin
           cp .pio/build/ESP8266/firmware.elf dist/wordclock-esp8266.elf
           (cd dist && sha256sum wordclock-esp8266.bin > wordclock-esp8266.bin.sha256)
-          gh release upload "$TAG" dist/* --clobber
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            # With files given, gh uploads to a draft and publishes it last:
+            # there is never a latest release without its files.
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --latest \
+              --title "WordClock ${TAG#v}" --generate-notes
+          else
+            gh release upload "$TAG" dist/* --clobber
+          fi
+
+      # One orphan commit, replaced every time, so the repository does not grow.
+      - name: Update firmware-dist branch
+        if: env.SKIP != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [ "$latest" = "$TAG" ] || { echo "$TAG is not the latest release ($latest)."; exit 0; }
+          out=$(mktemp -d)
+          cp dist/wordclock-esp8266.bin "$out/$TAG.bin"
+          sha=$(cut -d' ' -f1 dist/wordclock-esp8266.bin.sha256)
+          jq -n --arg v "$TAG" --arg s "$sha" '{version: $v, path: ($v + ".bin"), sha256: $s}' > "$out/latest.json"
+          cd "$out"
+          git init -q -b firmware-dist
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "Firmware $TAG"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" firmware-dist
 
       # Optional: lets the installer page update right away instead of on its
       # next scheduled check. Needs a fine-grained token with "Contents: write"
@@ -71,7 +142,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.INSTALLER_DISPATCH_TOKEN }}
           INSTALLER_REPO: ${{ vars.INSTALLER_REPO || 'noahprojectsde/wordclock-flasher' }}
-        if: env.TOKEN != ''
+        if: env.SKIP != 'true' && env.TOKEN != ''
         run: |
           curl -fsS -X POST \
             -H "Authorization: Bearer $TOKEN" \
