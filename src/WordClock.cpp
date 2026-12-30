@@ -564,6 +564,7 @@ void ensureWeatherData() {
 //------------------------------------------------------------------------------
 
 void setup() {
+    remoteMaintenance.runPendingUpdate(); // before anything uses the heap
     //-------------------------------------
     // Start serial interface if required
     //-------------------------------------

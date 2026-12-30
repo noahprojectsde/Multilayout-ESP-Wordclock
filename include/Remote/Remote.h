@@ -7,6 +7,8 @@ class Remote {
 public:
     void begin();
     void loop();
+    // First call in setup(): carries out a requested firmware update.
+    void runPendingUpdate();
     bool connected() const;
     const char *status() const;
 };

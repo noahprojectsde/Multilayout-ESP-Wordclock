@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remote maintenance (ESP8266): the clock reports to the maintenance server over TLS; status, settings, wink, restart and firmware updates work remotely.
+- Remote firmware updates restart the clock first and download the file in small parts in a clean boot. A failed or interrupted download leaves the old firmware running.
 - Persistent access point next to the home WiFi (AP+STA). Connecting to it opens a captive portal that leads straight to the full web interface. Modes in Settings > Own access point: always on (default), 10 minutes after power-up, only without home WiFi, off. The SSID is the hostname, the WPA2 password defaults to `word1234clock!` and can be changed in the web interface. The access point follows the router's channel automatically.
 - New web interface: live preview of the front, hairlines instead of cards, light and dark theme (follows the system, sun/moon button to switch). No more light sensor settings; brightness follows the time of day.
 - Access point: fixed SSID `Wordclock`. The password is changed in a dialog with confirmation.
